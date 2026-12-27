@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio Craft — Recycled Paper Utility</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Folio Craft</h1>
+      <p>Zero-Chemical Recycled Paper Pulp • NEEEV</p>
+    </div>
+    <a href="admin.html" class="admin-link">Team Admin</a>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('shop')">Shop & Pre-Order</button>
+    <button class="tab-btn" onclick="switchTab('showcase')">NEEEV Showcase</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: SHOP -->
+    <section id="tab-shop" class="tab-panel active">
+      <div class="banner">
+        <strong>Campus Circular Loop:</strong> Bring 1 kg of used student notebooks to our stall and get a <strong>20% discount voucher</strong> on your order.
+      </div>
+
+      <div id="product-grid" class="grid">Loading live stock...</div>
+
+      <div id="checkout-box" class="checkout-box" style="display:none;">
+        <h3 style="color:var(--primary); margin-bottom:10px;">Your Pre-Order</h3>
+        <div id="cart-summary" style="font-size:0.9rem; margin-bottom:12px;"></div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="voucher-toggle" onchange="renderCart()" />
+          I am bringing 1 kg old notebooks (Apply 20% Voucher)
+        </label>
+
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="cust-name" placeholder="e.g. Rohan Verma" required />
+        </div>
+        <div class="form-group">
+          <label>Class / Phone Number</label>
+          <input type="text" id="cust-contact" placeholder="e.g. 11-B / 98XXXXXX10" required />
+        </div>
+
+        <button class="btn" style="width:100%;" onclick="placeOrder()">Place Pre-Order</button>
+        <p id="order-msg" style="margin-top:10px; font-size:0.9rem; font-weight:600;"></p>
+      </div>
+    </section>
+
+    <!-- TAB 2: SHOWCASE -->
+    <section id="tab-showcase" class="tab-panel">
+      <div class="section">
+        <h2>₹20,000 NEEEV Seed Grant Allocation</h2>
+        <div class="bar-row">
+          <div class="bar-label"><span>Custom Aluminum Molds</span><span>₹7,000 (35%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:35%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Heavy-Duty Pulper Setup</span><span>₹6,000 (30%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:30%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Drying Racks & Pressing Tools</span><span>₹4,000 (20%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:20%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Branding, Packaging & Stall Kit</span><span>₹3,000 (15%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:15%"></div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Unit Economics & Margins</h2>
+        <table>
+          <thead>
+            <tr><th>Product</th><th>Cost</th><th>Retail</th><th>Margin</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Seed-Embedded Bookmark</td><td>₹4.0</td><td>₹20</td><td>80.0%</td></tr>
+            <tr><td>Direct-Soil Seed Pots (Pair)</td><td>₹6.5</td><td>₹30</td><td>78.3%</td></tr>
+            <tr><td>Pressed Coaster Set (4-Pack)</td><td>₹9.5</td><td>₹50</td><td>81.0%</td></tr>
+            <tr><td>Modular Desk Organizer</td><td>₹14.0</td><td>₹75</td><td>81.3%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2>4-Week Execution Roadmap</h2>
+        <table>
+          <tbody>
+            <tr><td><strong>Week 1</strong></td><td>Shred & pulp ~500 sheets for 50 stall items; trial stall.</td></tr>
+            <tr><td><strong>Week 2</strong></td><td>Campus notebook drive (target 15 kg / ~3,000 sheets).</td></tr>
+            <tr><td><strong>Week 3</strong></td><td>Deliver 100 sapling pot samples to 2 local nurseries.</td></tr>
+            <tr><td><strong>Week 4</strong></td><td>Zonal Expo presentation & precision aluminum mold upgrade.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2>Team (GBSS Shalamar Village)</h2>
+        <table>
+          <tbody>
+            <tr><td><strong>Nikhil Sharma</strong></td><td>CEO — Strategy & Partnerships</td></tr>
+            <tr><td><strong>Vaibhav Kumar</strong></td><td>CFO — Finance, Pricing & Seed Budget</td></tr>
+            <tr><td><strong>John Ibrahim</strong></td><td>COO — Pulp R&D & Production</td></tr>
+            <tr><td><strong>Vishnu Kumar Jha</strong></td><td>CMO — Branding, Surveys & Outreach</td></tr>
+            <tr><td><strong>Raj Kumar</strong></td><td>HR — Supply Loop & Voucher Tracking</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    let products = [];
+    let cart = {}; // product_id -> qty
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('tab-' + name).classList.add('active');
+    }
+
+    async function loadProducts() {
+      const { data, error } = await sb.from('products').select('*').eq('is_active', true).order('id');
+      if (error) {
+        document.getElementById('product-grid').innerHTML = '<p>Could not load stock. Check config.js.</p>';
+        return;
+      }
+      products = data;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = products.map(p => `
+        <div class="card">
+          <div>
+            <h3>${p.name}</h3>
+            <p class="desc">${p.description || ''}</p>
+          </div>
+          <div>
+            <div class="price-row">
+              <span class="price">₹${p.price}</span>
+              <span class="voucher-tag">Voucher: ₹${p.voucher_price}</span>
+            </div>
+            <div class="stock">Available stock: <strong>${p.stock_qty}</strong></div>
+            <div class="qty-row">
+              <button class="btn btn-outline btn-sm" onclick="updateCart(${p.id}, -1)">-</button>
+              <span id="qty-${p.id}" style="min-width:20px;text-align:center;font-weight:700;">${cart[p.id] || 0}</span>
+              <button class="btn btn-sm" onclick="updateCart(${p.id}, 1)">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateCart(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      document.getElementById('qty-' + id).textContent = cart[id] || 0;
+      renderCart();
+    }
+
+    function renderCart() {
+      const ids = Object.keys(cart);
+      const box = document.getElementById('checkout-box');
+      if (ids.length === 0) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+
+      const useVoucher = document.getElementById('voucher-toggle').checked;
+      let total = 0;
+      const lines = ids.map(id => {
+        const p = products.find(x => x.id == id);
+        const qty = cart[id];
+        const unit = useVoucher ? Number(p.voucher_price) : Number(p.price);
+        total += unit * qty;
+        return `${qty}× ${p.name} — ₹${unit * qty}`;
+      });
+      document.getElementById('cart-summary').innerHTML = lines.join('<br>') + `<br><strong style="font-size:1.05rem;">Total: ₹${total}</strong>`;
+    }
+
+    async function placeOrder() {
+      const name = document.getElementById('cust-name').value.trim();
+      const contact = document.getElementById('cust-contact').value.trim();
+      const msg = document.getElementById('order-msg');
+      if (!name || !contact) { msg.style.color = 'var(--danger)'; msg.textContent = 'Enter your name and class/phone.'; return; }
+
+      const useVoucher = document.getElementById('voucher-toggle').checked;
+      let total = 0;
+      const items = Object.keys(cart).map(id => {
+        const p = products.find(x => x.id == id);
+        const qty = cart[id];
+        const unit = useVoucher ? Number(p.voucher_price) : Number(p.price);
+        total += unit * qty;
+        return { product_id: p.id, product_name: p.name, qty, unit_price: unit, unit_cost: Number(p.making_cost), sheets_per_unit: p.sheets_needed };
+      });
+
+      const orderCode = 'FC-' + Math.floor(100 + Math.random() * 900);
+      const { data: order, error } = await sb.from('orders')
+        .insert({ order_code: orderCode, customer_name: name, contact, use_voucher: useVoucher, total_amount: total })
+        .select().single();
+
+      if (error) { msg.style.color = 'var(--danger)'; msg.textContent = 'Error placing order: ' + error.message; return; }
+
+      await sb.from('order_items').insert(items.map(i => ({ ...i, order_id: order.id })));
+
+      msg.style.color = 'var(--primary)';
+      msg.textContent = `Confirmed! Order ID: ${orderCode}. Show this at the Folio Craft stall.`;
+      cart = {};
+      renderProducts();
+      document.getElementById('cust-name').value = '';
+      document.getElementById('cust-contact').value = '';
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>

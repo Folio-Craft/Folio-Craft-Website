@@ -1,3 +1,3 @@
 // Replace these two values with your own from Supabase -> Settings -> API
 window.SUPABASE_URL = "https://hlmfvunimjcoypjefumy.supabase.co";
-window.SUPABASE_ANON_KEY = "sb_publishable_e8TNRT6JVIuowmqRJwrAsw_ezQs4-Io";
+window.SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhsbWZ2dW5pbWpjb3lwamVmdW15Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzgyNzEsImV4cCI6MjExMzkxNDI3MX0.DxqeDJ6zjBIwNIy2ZI2InMBHiMyxBxb4lTFQU1whIwI";

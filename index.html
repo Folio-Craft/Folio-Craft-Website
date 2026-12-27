@@ -3,61 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Folio Craft — Recycled Paper Utility</title>
+  <title>Folio Craft — Zero-Chemical Recycled Paper Utility</title>
+  <link rel="icon" type="image/svg+xml" href="assets/web_logo.svg" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>Folio Craft</h1>
-      <p>Zero-Chemical Recycled Paper Pulp • NEEEV</p>
+  <header class="site-header">
+    <a href="#" class="brand-wrap" onclick="switchTab('shop', document.querySelector('.tab-btn'))">
+      <img src="assets/web_logo.svg" alt="Folio Craft Logo" class="brand-logo" />
+      <div class="brand-text">
+        <h1>Folio Craft</h1>
+        <p>Recycled Paper Utility • NEEEV</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <a href="admin.html" class="admin-link">Team Admin</a>
     </div>
-    <a href="admin.html" class="admin-link">Team Admin</a>
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('shop')">Shop & Pre-Order</button>
-    <button class="tab-btn" onclick="switchTab('showcase')">NEEEV Showcase</button>
+    <button class="tab-btn active" onclick="switchTab('shop', this)">Shop &amp; Pre-Order</button>
+    <button class="tab-btn" onclick="switchTab('showcase', this)">NEEEV Showcase</button>
   </nav>
 
   <main>
-    <!-- TAB 1: SHOP -->
+    <!-- TAB 1: STOREFRONT -->
     <section id="tab-shop" class="tab-panel active">
-      <div class="banner">
-        <strong>Campus Circular Loop:</strong> Bring 1 kg of used student notebooks to our stall and get a <strong>20% discount voucher</strong> on your order.
+      <div class="hero">
+        <span class="hero-eyebrow">GBSS Shalamar Village • Circular Startup</span>
+        <h2>Used notebooks turned into durable desk &amp; garden utility.</h2>
+        <p>Handcrafted from 100% zero-chemical recycled paper pulp. Reserve online now and pick up directly at our Zonal expo stall—no payment required upfront.</p>
+        <div class="hero-stats">
+          <span><strong>0%</strong> Chemical Bleaches</span>
+          <span><strong>20% Off</strong> With 1 kg Notebook Exchange</span>
+          <span><strong>Live</strong> Inventory Synced</span>
+        </div>
       </div>
 
-      <div id="product-grid" class="grid">Loading live stock...</div>
+      <div class="section-head">
+        <h2>Catalog</h2>
+        <span id="catalog-count">Loading stock...</span>
+      </div>
 
-      <div id="checkout-box" class="checkout-box" style="display:none;">
-        <h3 style="color:var(--primary); margin-bottom:10px;">Your Pre-Order</h3>
-        <div id="cart-summary" style="font-size:0.9rem; margin-bottom:12px;"></div>
+      <div id="product-grid" class="product-grid">
+        <p style="color:var(--muted);">Loading live stock from database...</p>
+      </div>
 
-        <label class="checkbox-row">
-          <input type="checkbox" id="voucher-toggle" onchange="renderCart()" />
-          I am bringing 1 kg old notebooks (Apply 20% Voucher)
-        </label>
-
-        <div class="form-group">
-          <label>Your Name</label>
-          <input type="text" id="cust-name" placeholder="e.g. Rohan Verma" required />
+      <div class="callout">
+        <div>
+          <h3>Circular Notebook Exchange</h3>
+          <p>Bring 1 kg of used student notebooks to our stall to unlock <strong>20% off</strong> every item in your pre-order.</p>
         </div>
-        <div class="form-group">
-          <label>Class / Phone Number</label>
-          <input type="text" id="cust-contact" placeholder="e.g. 11-B / 98XXXXXX10" required />
-        </div>
-
-        <button class="btn" style="width:100%;" onclick="placeOrder()">Place Pre-Order</button>
-        <p id="order-msg" style="margin-top:10px; font-size:0.9rem; font-weight:600;"></p>
+        <button class="btn btn-outline btn-sm" onclick="switchTab('showcase', document.querySelectorAll('.tab-btn')[1])">See How We Build It</button>
       </div>
     </section>
 
-    <!-- TAB 2: SHOWCASE -->
+    <!-- TAB 2: NEEEV SHOWCASE -->
     <section id="tab-showcase" class="tab-panel">
-      <div class="section">
-        <h2>₹20,000 NEEEV Seed Grant Allocation</h2>
+      <div class="hero">
+        <span class="hero-eyebrow">NEEEV Startup Stormers • Zonal Round</span>
+        <h2>₹20,000 Seed Grant &amp; Execution Plan</h2>
+        <p>Live transparency into how Folio Craft allocates grant capital, prices products for 78–81% gross margins, and scales waste-paper collection.</p>
+      </div>
+
+      <div class="panel-card">
+        <h2>Grant Capital Allocation (₹20,000)</h2>
         <div class="bar-row">
           <div class="bar-label"><span>Custom Aluminum Molds</span><span>₹7,000 (35%)</span></div>
           <div class="bar-track"><div class="bar-fill" style="width:35%"></div></div>
@@ -67,134 +79,288 @@
           <div class="bar-track"><div class="bar-fill" style="width:30%"></div></div>
         </div>
         <div class="bar-row">
-          <div class="bar-label"><span>Drying Racks & Pressing Tools</span><span>₹4,000 (20%)</span></div>
+          <div class="bar-label"><span>Drying Racks &amp; Pressing Tools</span><span>₹4,000 (20%)</span></div>
           <div class="bar-track"><div class="bar-fill" style="width:20%"></div></div>
         </div>
         <div class="bar-row">
-          <div class="bar-label"><span>Branding, Packaging & Stall Kit</span><span>₹3,000 (15%)</span></div>
+          <div class="bar-label"><span>Branding, Packaging &amp; Stall Kit</span><span>₹3,000 (15%)</span></div>
           <div class="bar-track"><div class="bar-fill" style="width:15%"></div></div>
         </div>
       </div>
 
-      <div class="section">
-        <h2>Unit Economics & Margins</h2>
-        <table>
-          <thead>
-            <tr><th>Product</th><th>Cost</th><th>Retail</th><th>Margin</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Seed-Embedded Bookmark</td><td>₹4.0</td><td>₹20</td><td>80.0%</td></tr>
-            <tr><td>Direct-Soil Seed Pots (Pair)</td><td>₹6.5</td><td>₹30</td><td>78.3%</td></tr>
-            <tr><td>Pressed Coaster Set (4-Pack)</td><td>₹9.5</td><td>₹50</td><td>81.0%</td></tr>
-            <tr><td>Modular Desk Organizer</td><td>₹14.0</td><td>₹75</td><td>81.3%</td></tr>
-          </tbody>
-        </table>
+      <div class="panel-card">
+        <h2>Unit Economics &amp; Profit Split</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Product</th><th>Making Cost</th><th>Retail Price</th><th>Voucher (-20%)</th><th>Gross Margin</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Seed-Embedded Bookmark</td><td>₹4.0</td><td>₹20</td><td>₹16</td><td><strong>80.0%</strong></td></tr>
+              <tr><td>Direct-Soil Seed Pots (Pair)</td><td>₹6.5</td><td>₹30</td><td>₹24</td><td><strong>78.3%</strong></td></tr>
+              <tr><td>Pressed Coaster Set (4-Pack)</td><td>₹9.5</td><td>₹50</td><td>₹40</td><td><strong>81.0%</strong></td></tr>
+              <tr><td>Modular Desk Organizer</td><td>₹14.0</td><td>₹75</td><td>₹60</td><td><strong>81.3%</strong></td></tr>
+              <tr><td>Mini Dish / Catch-All (7 cm)</td><td>₹7.0</td><td>₹35</td><td>₹28</td><td><strong>80.0%</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:10px;">Net profit is split <strong>50% Venture Reserve</strong> (raw material reinvestment) and <strong>50% Equal Team Payout</strong> across 5 co-founders.</p>
       </div>
 
-      <div class="section">
+      <div class="panel-card">
         <h2>4-Week Execution Roadmap</h2>
-        <table>
-          <tbody>
-            <tr><td><strong>Week 1</strong></td><td>Shred & pulp ~500 sheets for 50 stall items; trial stall.</td></tr>
-            <tr><td><strong>Week 2</strong></td><td>Campus notebook drive (target 15 kg / ~3,000 sheets).</td></tr>
-            <tr><td><strong>Week 3</strong></td><td>Deliver 100 sapling pot samples to 2 local nurseries.</td></tr>
-            <tr><td><strong>Week 4</strong></td><td>Zonal Expo presentation & precision aluminum mold upgrade.</td></tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><td style="width:90px;"><strong>Week 1</strong></td><td>Shred &amp; pulp ~500 waste sheets into 50 stall-ready items; run pilot demand check.</td></tr>
+              <tr><td><strong>Week 2</strong></td><td>Campus notebook drive (target 15 kg / ~3,000 sheets) using the 20% voucher loop.</td></tr>
+              <tr><td><strong>Week 3</strong></td><td>Deliver 100 biodegradable sapling pot samples to 2 local nurseries for B2B feedback.</td></tr>
+              <tr><td><strong>Week 4</strong></td><td>Zonal Expo showcase, live pre-order dashboard demo, and aluminum mold upgrade.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="section">
-        <h2>Team (GBSS Shalamar Village)</h2>
-        <table>
-          <tbody>
-            <tr><td><strong>Nikhil Sharma</strong></td><td>CEO — Strategy & Partnerships</td></tr>
-            <tr><td><strong>Vaibhav Kumar</strong></td><td>CFO — Finance, Pricing & Seed Budget</td></tr>
-            <tr><td><strong>John Ibrahim</strong></td><td>COO — Pulp R&D & Production</td></tr>
-            <tr><td><strong>Vishnu Kumar Jha</strong></td><td>CMO — Branding, Surveys & Outreach</td></tr>
-            <tr><td><strong>Raj Kumar</strong></td><td>HR — Supply Loop & Voucher Tracking</td></tr>
-          </tbody>
-        </table>
+      <div class="panel-card">
+        <h2>Founding Team</h2>
+        <div class="team-grid">
+          <div class="team-card">
+            <div class="team-role">CEO</div>
+            <div class="team-name">Nikhil Sharma</div>
+            <div class="team-desc">Strategy, nursery partnerships &amp; pitch lead.</div>
+          </div>
+          <div class="team-card">
+            <div class="team-role">CFO</div>
+            <div class="team-name">Vaibhav Kumar</div>
+            <div class="team-desc">Finance, unit economics, grant budget &amp; ordering system.</div>
+          </div>
+          <div class="team-card">
+            <div class="team-role">COO</div>
+            <div class="team-name">John Ibrahim</div>
+            <div class="team-desc">Pulp R&amp;D, drying quality &amp; batch production.</div>
+          </div>
+          <div class="team-card">
+            <div class="team-role">CMO</div>
+            <div class="team-name">Vishnu Kumar Jha</div>
+            <div class="team-desc">Branding, student surveys &amp; stall outreach.</div>
+          </div>
+          <div class="team-card">
+            <div class="team-role">HR</div>
+            <div class="team-name">Raj Kumar</div>
+            <div class="team-desc">Notebook supply loop &amp; voucher tracking.</div>
+          </div>
+        </div>
       </div>
     </section>
+
+    <footer>Folio Craft • Live Pre-Order &amp; Operations Platform</footer>
   </main>
+
+  <!-- Floating Cart Bar -->
+  <div id="cart-bar" class="cart-bar" onclick="openDrawer()">
+    <div class="cart-bar-left">
+      <span class="cart-count" id="bar-count">0</span>
+      <span id="bar-total">₹0</span>
+    </div>
+    <span class="cart-bar-cta">Review Pre-Order &rarr;</span>
+  </div>
+
+  <!-- Overlay -->
+  <div id="overlay" class="overlay" onclick="closeAllOverlays()"></div>
+
+  <!-- Slide-over Cart Drawer -->
+  <aside id="cart-drawer" class="drawer" aria-label="Pre-order cart">
+    <div class="drawer-head">
+      <h3>Your Pre-Order</h3>
+      <button class="icon-close" onclick="closeAllOverlays()">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div id="drawer-items"></div>
+
+      <label class="checkbox-card">
+        <input type="checkbox" id="voucher-toggle" onchange="renderCart()" style="margin-top:3px;" />
+        <span>
+          <strong>Apply 20% Notebook Voucher</strong><br />
+          I will bring 1 kg of used notebooks to the stall on pickup.
+        </span>
+      </label>
+
+      <div class="totals-box">
+        <div class="totals-row"><span>Items Subtotal</span><span id="sub-total">₹0</span></div>
+        <div class="totals-row" id="discount-row" style="display:none;color:var(--primary);">
+          <span>Voucher Discount (-20%)</span><span id="discount-amt">-₹0</span>
+        </div>
+        <div class="totals-row final"><span>Pay at Stall</span><span id="final-total">₹0</span></div>
+      </div>
+
+      <div class="form-group">
+        <label for="cust-name">Full Name</label>
+        <input type="text" id="cust-name" placeholder="e.g. Rohan Verma" />
+      </div>
+      <div class="form-group">
+        <label for="cust-contact">Class &amp; Section / Phone</label>
+        <input type="text" id="cust-contact" placeholder="e.g. 11-B / 98XXXXXX10" />
+      </div>
+
+      <button id="submit-btn" class="btn btn-block" onclick="placeOrder()">Confirm Pre-Order</button>
+      <p id="order-err" style="color:var(--danger);font-size:0.84rem;margin-top:8px;font-weight:600;"></p>
+    </div>
+  </aside>
+
+  <!-- Order Confirmation Modal -->
+  <div id="receipt-modal" class="modal">
+    <p style="font-size:0.8rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.06em;">Pre-Order Confirmed</p>
+    <h3 style="margin-top:4px;font-size:1.2rem;">Thank you for supporting circular craft!</h3>
+    <div id="receipt-code" class="order-code-badge">FC-000</div>
+    <p id="receipt-summary" style="font-size:0.88rem;color:var(--muted);margin-bottom:18px;"></p>
+    <button class="btn btn-block" onclick="closeAllOverlays()">Done</button>
+  </div>
 
   <script>
     const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
     let products = [];
     let cart = {}; // product_id -> qty
 
-    function switchTab(name) {
+    function switchTab(name, btnEl) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      event.target.classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
       document.getElementById('tab-' + name).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function loadProducts() {
       const { data, error } = await sb.from('products').select('*').eq('is_active', true).order('id');
+      const grid = document.getElementById('product-grid');
       if (error) {
-        document.getElementById('product-grid').innerHTML = '<p>Could not load stock. Check config.js.</p>';
+        grid.innerHTML = '<p style="color:var(--danger);">Could not load stock. Please refresh.</p>';
         return;
       }
-      products = data;
+      products = data || [];
+      document.getElementById('catalog-count').textContent = `${products.length} handcrafted items`;
       renderProducts();
+    }
+
+    function stockBadge(qty) {
+      if (qty <= 0) return `<span class="stock-pill stock-out">Made to Order</span>`;
+      if (qty <= 5) return `<span class="stock-pill stock-low">${qty} Left</span>`;
+      return `<span class="stock-pill stock-ok">${qty} In Stock</span>`;
     }
 
     function renderProducts() {
       const grid = document.getElementById('product-grid');
-      grid.innerHTML = products.map(p => `
-        <div class="card">
-          <div>
-            <h3>${p.name}</h3>
-            <p class="desc">${p.description || ''}</p>
-          </div>
-          <div>
-            <div class="price-row">
-              <span class="price">₹${p.price}</span>
-              <span class="voucher-tag">Voucher: ₹${p.voucher_price}</span>
+      grid.innerHTML = products.map(p => {
+        const qty = cart[p.id] || 0;
+        return `
+          <article class="product-card">
+            <div class="product-visual">
+              <img src="assets/web_logo.svg" alt="" />
+              ${stockBadge(p.stock_qty)}
+              <span class="sheet-pill">Saves ~${p.sheets_needed} sheets</span>
             </div>
-            <div class="stock">Available stock: <strong>${p.stock_qty}</strong></div>
-            <div class="qty-row">
-              <button class="btn btn-outline btn-sm" onclick="updateCart(${p.id}, -1)">-</button>
-              <span id="qty-${p.id}" style="min-width:20px;text-align:center;font-weight:700;">${cart[p.id] || 0}</span>
-              <button class="btn btn-sm" onclick="updateCart(${p.id}, 1)">+</button>
+            <div class="product-body">
+              <h3>${p.name}</h3>
+              <p class="desc">${p.description || ''}</p>
+              <div class="price-block">
+                <span class="price-main">₹${p.price}</span>
+                <span class="price-voucher">Voucher: ₹${p.voucher_price}</span>
+              </div>
+              ${qty === 0
+                ? `<button class="btn btn-block" onclick="updateCart(${p.id}, 1)">Add to Pre-Order</button>`
+                : `<div class="qty-stepper">
+                    <button onclick="updateCart(${p.id}, -1)">&minus;</button>
+                    <span>${qty}</span>
+                    <button onclick="updateCart(${p.id}, 1)">+</button>
+                   </div>`
+              }
             </div>
-          </div>
-        </div>
-      `).join('');
+          </article>
+        `;
+      }).join('');
     }
 
     function updateCart(id, delta) {
       const next = (cart[id] || 0) + delta;
       if (next <= 0) delete cart[id];
       else cart[id] = next;
-      document.getElementById('qty-' + id).textContent = cart[id] || 0;
+      renderProducts();
       renderCart();
     }
 
     function renderCart() {
       const ids = Object.keys(cart);
-      const box = document.getElementById('checkout-box');
-      if (ids.length === 0) { box.style.display = 'none'; return; }
-      box.style.display = 'block';
+      const bar = document.getElementById('cart-bar');
+      if (ids.length === 0) {
+        bar.classList.remove('visible');
+        if (document.getElementById('cart-drawer').classList.contains('open')) closeAllOverlays();
+        return;
+      }
 
       const useVoucher = document.getElementById('voucher-toggle').checked;
-      let total = 0;
-      const lines = ids.map(id => {
+      let totalQty = 0;
+      let rawSub = 0;
+      let finalTotal = 0;
+
+      const itemsHtml = ids.map(id => {
         const p = products.find(x => x.id == id);
         const qty = cart[id];
         const unit = useVoucher ? Number(p.voucher_price) : Number(p.price);
-        total += unit * qty;
-        return `${qty}× ${p.name} — ₹${unit * qty}`;
-      });
-      document.getElementById('cart-summary').innerHTML = lines.join('<br>') + `<br><strong style="font-size:1.05rem;">Total: ₹${total}</strong>`;
+        totalQty += qty;
+        rawSub += Number(p.price) * qty;
+        finalTotal += unit * qty;
+        return `
+          <div class="drawer-item">
+            <div>
+              <strong>${p.name}</strong><br />
+              <small style="color:var(--muted);">₹${unit} × ${qty} = ₹${unit * qty}</small>
+            </div>
+            <div class="qty-stepper" style="width:104px;">
+              <button onclick="updateCart(${p.id}, -1)">&minus;</button>
+              <span>${qty}</span>
+              <button onclick="updateCart(${p.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('bar-count').textContent = totalQty;
+      document.getElementById('bar-total').textContent = '₹' + finalTotal;
+      bar.classList.add('visible');
+
+      document.getElementById('drawer-items').innerHTML = itemsHtml;
+      document.getElementById('sub-total').textContent = '₹' + rawSub;
+      const discount = rawSub - finalTotal;
+      document.getElementById('discount-row').style.display = discount > 0 ? 'flex' : 'none';
+      document.getElementById('discount-amt').textContent = '-₹' + discount;
+      document.getElementById('final-total').textContent = '₹' + finalTotal;
+    }
+
+    function openDrawer() {
+      document.getElementById('overlay').classList.add('open');
+      document.getElementById('cart-drawer').classList.add('open');
+      document.getElementById('order-err').textContent = '';
+    }
+
+    function closeAllOverlays() {
+      document.getElementById('overlay').classList.remove('open');
+      document.getElementById('cart-drawer').classList.remove('open');
+      document.getElementById('receipt-modal').classList.remove('open');
     }
 
     async function placeOrder() {
       const name = document.getElementById('cust-name').value.trim();
       const contact = document.getElementById('cust-contact').value.trim();
-      const msg = document.getElementById('order-msg');
-      if (!name || !contact) { msg.style.color = 'var(--danger)'; msg.textContent = 'Enter your name and class/phone.'; return; }
+      const errEl = document.getElementById('order-err');
+      const btn = document.getElementById('submit-btn');
+
+      if (!name || !contact) {
+        errEl.textContent = 'Please enter your name and class/phone number.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      errEl.textContent = '';
 
       const useVoucher = document.getElementById('voucher-toggle').checked;
       let total = 0;
@@ -203,7 +369,14 @@
         const qty = cart[id];
         const unit = useVoucher ? Number(p.voucher_price) : Number(p.price);
         total += unit * qty;
-        return { product_id: p.id, product_name: p.name, qty, unit_price: unit, unit_cost: Number(p.making_cost), sheets_per_unit: p.sheets_needed };
+        return {
+          product_id: p.id,
+          product_name: p.name,
+          qty,
+          unit_price: unit,
+          unit_cost: Number(p.making_cost),
+          sheets_per_unit: p.sheets_needed
+        };
       });
 
       const orderCode = 'FC-' + Math.floor(100 + Math.random() * 900);
@@ -211,16 +384,29 @@
         .insert({ order_code: orderCode, customer_name: name, contact, use_voucher: useVoucher, total_amount: total })
         .select().single();
 
-      if (error) { msg.style.color = 'var(--danger)'; msg.textContent = 'Error placing order: ' + error.message; return; }
+      if (error) {
+        errEl.textContent = 'Could not place order: ' + error.message;
+        btn.disabled = false;
+        btn.textContent = 'Confirm Pre-Order';
+        return;
+      }
 
       await sb.from('order_items').insert(items.map(i => ({ ...i, order_id: order.id })));
 
-      msg.style.color = 'var(--primary)';
-      msg.textContent = `Confirmed! Order ID: ${orderCode}. Show this at the Folio Craft stall.`;
+      // Show receipt modal
       cart = {};
       renderProducts();
+      renderCart();
       document.getElementById('cust-name').value = '';
       document.getElementById('cust-contact').value = '';
+      btn.disabled = false;
+      btn.textContent = 'Confirm Pre-Order';
+
+      document.getElementById('cart-drawer').classList.remove('open');
+      document.getElementById('receipt-code').textContent = orderCode;
+      document.getElementById('receipt-summary').textContent = `Show this ID at the Folio Craft stall. Total payable at pickup: ₹${total}${useVoucher ? ' (with 1 kg notebook voucher)' : ''}.`;
+      document.getElementById('overlay').classList.add('open');
+      document.getElementById('receipt-modal').classList.add('open');
     }
 
     loadProducts();

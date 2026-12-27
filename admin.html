@@ -4,55 +4,110 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Folio Craft — Admin Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="assets/web_logo.svg" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>Folio Craft Admin</h1>
-      <p>Live Pre-Orders, Raw Materials & Profit</p>
+  <header class="site-header">
+    <a href="index.html" class="brand-wrap">
+      <img src="assets/web_logo.svg" alt="Folio Craft Logo" class="brand-logo" />
+      <div class="brand-text">
+        <h1>Folio Craft Admin</h1>
+        <p>Orders, Raw Materials &amp; Unit Finance</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <a href="index.html" class="admin-link">Public QR View</a>
     </div>
-    <a href="index.html" class="admin-link">Public QR View</a>
   </header>
 
   <main>
-    <div id="login-box" class="checkout-box" style="max-width:400px;margin:40px auto;">
-      <h3 style="color:var(--primary);margin-bottom:12px;">Team Sign In</h3>
-      <div class="form-group"><label>Admin Email</label><input type="email" id="email" /></div>
-      <div class="form-group"><label>Password</label><input type="password" id="password" /></div>
-      <button class="btn" style="width:100%;" onclick="signIn()">Sign In</button>
-      <p id="login-err" style="color:var(--danger);font-size:0.85rem;margin-top:8px;"></p>
+    <!-- Login View -->
+    <div id="login-box" class="auth-card">
+      <h2 style="color:var(--primary);margin-bottom:6px;font-size:1.25rem;">Team Sign In</h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:18px;">Access live pre-orders, raw material counts, and stock controls.</p>
+      <div class="form-group"><label for="email">Admin Email</label><input type="email" id="email" placeholder="you@example.com" /></div>
+      <div class="form-group"><label for="password">Password</label><input type="password" id="password" /></div>
+      <button class="btn btn-block" onclick="signIn()">Sign In</button>
+      <p id="login-err" style="color:var(--danger);font-size:0.84rem;margin-top:10px;"></p>
     </div>
 
+    <!-- Dashboard View -->
     <div id="dashboard" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h2 style="color:var(--primary);font-size:1.1rem;">Live Venture Metrics</h2>
-        <button class="btn btn-outline btn-sm" onclick="loadDashboard()">Refresh</button>
+      <div class="section-head" style="flex-wrap:wrap;">
+        <h2>Live Operations Overview</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">Export CSV</button>
+          <button class="btn btn-outline btn-sm" onclick="loadDashboard()">Refresh</button>
+          <button class="btn btn-danger btn-sm" onclick="signOut()">Sign Out</button>
+        </div>
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi"><div class="label">Pre-Order Revenue</div><div class="val" id="kpi-rev">₹0</div></div>
-        <div class="kpi"><div class="label">Est. Profit (Active)</div><div class="val" id="kpi-profit">₹0</div></div>
-        <div class="kpi"><div class="label">50% Reserve / 50% Team</div><div class="val" id="kpi-split">₹0</div></div>
-        <div class="kpi"><div class="label">Paper Sheets Needed</div><div class="val" id="kpi-sheets">0</div></div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Revenue</div>
+          <div class="kpi-val" id="kpi-rev">₹0</div>
+          <div class="kpi-sub" id="kpi-orders-count">0 active orders</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Est. Gross Profit</div>
+          <div class="kpi-val" id="kpi-profit">₹0</div>
+          <div class="kpi-sub" id="kpi-cost">Cost: ₹0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">50 / 50 Split</div>
+          <div class="kpi-val" id="kpi-split">₹0</div>
+          <div class="kpi-sub">Reserve &amp; Team Payout each</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sheets Needed</div>
+          <div class="kpi-val" id="kpi-sheets">0</div>
+          <div class="kpi-sub">Pending pre-orders only</div>
+        </div>
       </div>
 
-      <div class="section">
-        <h2>Incoming Pre-Orders</h2>
-        <table>
-          <thead>
-            <tr><th>ID</th><th>Buyer</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr>
-          </thead>
-          <tbody id="orders-body"></tbody>
-        </table>
+      <!-- Incoming Orders -->
+      <div class="panel-card">
+        <div class="section-head" style="margin-bottom:10px;">
+          <h2>Pre-Orders Queue</h2>
+        </div>
+        <div class="filter-pills">
+          <button class="pill-btn active" onclick="setFilter('all', this)">All</button>
+          <button class="pill-btn" onclick="setFilter('pending', this)">Pending</button>
+          <button class="pill-btn" onclick="setFilter('completed', this)">Completed</button>
+          <button class="pill-btn" onclick="setFilter('cancelled', this)">Cancelled</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Buyer</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Live Stock Manager -->
+      <div class="panel-card">
+        <h2>Quick Inventory Editor</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Product</th><th>Price</th><th>Sheets / Unit</th><th>Live Stock</th></tr>
+            </thead>
+            <tbody id="stock-body"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </main>
 
   <script>
     const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    let allOrders = [];
+    let currentFilter = 'all';
 
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
@@ -60,41 +115,86 @@
         document.getElementById('login-box').style.display = 'none';
         document.getElementById('dashboard').style.display = 'block';
         loadDashboard();
+      } else {
+        document.getElementById('login-box').style.display = 'block';
+        document.getElementById('dashboard').style.display = 'none';
       }
     }
 
     async function signIn() {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
+      const err = document.getElementById('login-err');
+      err.textContent = '';
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { document.getElementById('login-err').textContent = error.message; return; }
+      if (error) { err.textContent = error.message; return; }
       checkSession();
     }
 
+    async function signOut() {
+      await sb.auth.signOut();
+      checkSession();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderOrders();
+    }
+
     async function loadDashboard() {
-      const { data: orders } = await sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false });
-      if (!orders) return;
+      const [{ data: orders }, { data: products }] = await Promise.all([
+        sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }),
+        sb.from('products').select('*').order('id')
+      ]);
 
-      let rev = 0, cost = 0, sheetsNeeded = 0;
-      const tbody = document.getElementById('orders-body');
+      allOrders = orders || [];
+      renderKPIs();
+      renderOrders();
+      renderStock(products || []);
+    }
 
-      tbody.innerHTML = orders.map(o => {
-        const itemsText = (o.order_items || []).map(i => `${i.qty}× ${i.product_name}`).join(', ');
+    function renderKPIs() {
+      let rev = 0, cost = 0, sheetsNeeded = 0, activeCount = 0;
+      allOrders.forEach(o => {
         if (o.status !== 'cancelled') {
+          activeCount++;
           rev += Number(o.total_amount);
           (o.order_items || []).forEach(i => {
             cost += Number(i.unit_cost) * i.qty;
             if (o.status === 'pending') sheetsNeeded += Number(i.sheets_per_unit) * i.qty;
           });
         }
+      });
+
+      const profit = Math.max(0, rev - cost);
+      document.getElementById('kpi-rev').textContent = '₹' + rev.toFixed(0);
+      document.getElementById('kpi-orders-count').textContent = `${activeCount} active order${activeCount === 1 ? '' : 's'}`;
+      document.getElementById('kpi-profit').textContent = '₹' + profit.toFixed(0);
+      document.getElementById('kpi-cost').textContent = 'Cost: ₹' + cost.toFixed(0);
+      document.getElementById('kpi-split').textContent = '₹' + (profit / 2).toFixed(0);
+      document.getElementById('kpi-sheets').textContent = sheetsNeeded;
+    }
+
+    function renderOrders() {
+      const filtered = currentFilter === 'all' ? allOrders : allOrders.filter(o => o.status === currentFilter);
+      const tbody = document.getElementById('orders-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px;">No ${currentFilter === 'all' ? '' : currentFilter + ' '}orders yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const itemsText = (o.order_items || []).map(i => `${i.qty}× ${i.product_name}`).join('<br>');
         return `
           <tr>
-            <td><strong>${o.order_code}</strong></td>
-            <td>${o.customer_name}<br><small style="color:var(--muted)">${o.contact}</small></td>
+            <td><strong>${o.order_code}</strong>${o.use_voucher ? '<br><small style="color:var(--primary);font-weight:600;">Voucher</small>' : ''}</td>
+            <td>${o.customer_name}<br><small style="color:var(--muted);">${o.contact}</small></td>
             <td>${itemsText}</td>
-            <td>₹${o.total_amount}</td>
+            <td><strong>₹${o.total_amount}</strong></td>
             <td><span class="status-badge status-${o.status}">${o.status}</span></td>
-            <td>
+            <td style="white-space:nowrap;">
               ${o.status === 'pending' ? `
                 <button class="btn btn-sm" onclick="setStatus('${o.id}', 'completed')">Done</button>
                 <button class="btn btn-danger btn-sm" onclick="setStatus('${o.id}', 'cancelled')">Cancel</button>
@@ -103,17 +203,47 @@
           </tr>
         `;
       }).join('');
+    }
 
-      const profit = Math.max(0, rev - cost);
-      document.getElementById('kpi-rev').textContent = '₹' + rev.toFixed(0);
-      document.getElementById('kpi-profit').textContent = '₹' + profit.toFixed(0);
-      document.getElementById('kpi-split').textContent = '₹' + (profit / 2).toFixed(0);
-      document.getElementById('kpi-sheets').textContent = sheetsNeeded + ' sheets';
+    function renderStock(products) {
+      const tbody = document.getElementById('stock-body');
+      tbody.innerHTML = products.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>₹${p.price} <small style="color:var(--muted);">(₹${p.voucher_price})</small></td>
+          <td>${p.sheets_needed} sheets</td>
+          <td>
+            <div class="qty-stepper" style="width:118px;">
+              <button onclick="adjustStock(${p.id}, ${Math.max(0, p.stock_qty - 1)})">&minus;</button>
+              <span>${p.stock_qty}</span>
+              <button onclick="adjustStock(${p.id}, ${p.stock_qty + 1})">+</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
     }
 
     async function setStatus(id, status) {
       await sb.from('orders').update({ status }).eq('id', id);
       loadDashboard();
+    }
+
+    async function adjustStock(id, newQty) {
+      await sb.from('products').update({ stock_qty: newQty }).eq('id', id);
+      loadDashboard();
+    }
+
+    function exportCSV() {
+      const rows = [['Order Code', 'Buyer', 'Contact', 'Voucher', 'Total', 'Status', 'Items']];
+      allOrders.forEach(o => {
+        const items = (o.order_items || []).map(i => `${i.qty}x ${i.product_name}`).join('; ');
+        rows.push([o.order_code, o.customer_name, o.contact, o.use_voucher ? 'Yes' : 'No', o.total_amount, o.status, items]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'folio-craft-orders.csv';
+      a.click();
     }
 
     checkSession();

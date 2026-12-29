@@ -6,6 +6,9 @@
   <title>Folio Craft — Zero-Chemical Recycled Paper Utility</title>
   <link rel="icon" type="image/svg+xml" href="assets/web_logo.svg" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="products.js"></script>
 </head>
 <body>
   <header class="top-nav">
@@ -69,50 +72,14 @@
       </div>
     </section>
 
-    <!-- BAND 2: Short Product Overview -->
+    <!-- BAND 2: Short Product Overview (dynamically populated from folioCatalog) -->
     <section class="full-band" id="products-overview">
       <span class="band-eyebrow">Our Catalog</span>
       <h2 class="band-title">Five handcrafted products built for desks, plants, and daily carry.</h2>
       <p class="band-lead">
         Every piece is pressed 3–5 mm thick and dried flat under weight to eliminate warping. Click any item to jump straight to our live storefront.
       </p>
-      <div class="overview-grid">
-        <a href="shop.html?item=1" class="overview-card">
-          <div>
-            <h3>Seed-Embedded Bookmark</h3>
-            <p>Live basil &amp; marigold seeds embedded inside. Plant it when you finish the book.</p>
-          </div>
-          <div class="overview-price">₹20</div>
-        </a>
-        <a href="shop.html?item=2" class="overview-card">
-          <div>
-            <h3>Direct-Soil Seed Pots (Pair)</h3>
-            <p>Biodegradable nursery pots planted straight into soil to prevent root shock.</p>
-          </div>
-          <div class="overview-price">₹30</div>
-        </a>
-        <a href="shop.html?item=3" class="overview-card">
-          <div>
-            <h3>Pressed Coaster Set (4-Pack)</h3>
-            <p>Thick, absorbent cold-pressed discs stamped with the Folio Craft emblem.</p>
-          </div>
-          <div class="overview-price">₹50</div>
-        </a>
-        <a href="shop.html?item=4" class="overview-card">
-          <div>
-            <h3>Modular Desk Organizer</h3>
-            <p>Rigid 4 mm recycled pulp walls built for pens, clips, and everyday study gear.</p>
-          </div>
-          <div class="overview-price">₹75</div>
-        </a>
-        <a href="shop.html?item=5" class="overview-card">
-          <div>
-            <h3>Mini Dish / Catch-All</h3>
-            <p>Hand-shaped 7 cm smooth-finish tray for coins, keys, and small desk items.</p>
-          </div>
-          <div class="overview-price">₹35</div>
-        </a>
-      </div>
+      <div class="overview-grid" id="overview-grid"></div>
       <div>
         <a href="shop.html" class="btn">Open Full Shop &rarr;</a>
       </div>
@@ -180,16 +147,6 @@
   <footer>Folio Craft • Zero-Chemical Recycled Paper Utility • GBSS Shalamar Village</footer>
 
   <script>
-    // Randomized deformed overlapping product collage on every load
-    const showcaseItems = [
-      { id: 1, name: "Seed Bookmark", sub: "Basil & Marigold", price: "₹20" },
-      { id: 2, name: "Seed Pots (Pair)", sub: "Plant-Direct Pulp", price: "₹30" },
-      { id: 3, name: "Coaster Set (4x)", sub: "Cold-Pressed", price: "₹50" },
-      { id: 4, name: "Desk Organizer", sub: "4 mm Rigid Walls", price: "₹75" },
-      { id: 5, name: "Mini Catch-All", sub: "7 cm Smooth Dish", price: "₹35" }
-    ];
-
-    // Base anchor slots (left%, top%) so cards overlap nicely without hiding completely
     const slots = [
       { left: 4,  top: 8  },
       { left: 36, top: 2  },
@@ -207,28 +164,52 @@
       return a;
     }
 
-    const stage = document.getElementById("collage-stage");
-    const items = shuffle(showcaseItems);
-    const chosenSlots = shuffle(slots);
+    function renderHome(products) {
+      // 1. Render randomized wooden-desk collage
+      const stage = document.getElementById("collage-stage");
+      const shuffledItems = shuffle(products);
+      const chosenSlots = shuffle(slots);
 
-    stage.innerHTML = items.map((item, idx) => {
-      const slot = chosenSlots[idx];
-      const jitterX = (Math.random() * 6 - 3).toFixed(1);
-      const jitterY = (Math.random() * 6 - 3).toFixed(1);
-      const rot = (Math.random() * 20 - 10).toFixed(1);
-      return `
-        <a href="shop.html?item=${item.id}"
-           class="collage-card"
-           style="left: ${slot.left + Number(jitterX)}%; top: ${slot.top + Number(jitterY)}%; transform: rotate(${rot}deg); z-index: ${idx + 2};">
-          <div class="collage-thumb">
-            <img src="assets/web_logo.svg" alt="" />
-            <span class="collage-price">${item.price}</span>
+      stage.innerHTML = shuffledItems.map((p, idx) => {
+        const slot = chosenSlots[idx % chosenSlots.length];
+        const jitterX = (Math.random() * 6 - 3).toFixed(1);
+        const jitterY = (Math.random() * 6 - 3).toFixed(1);
+        const rot = (Math.random() * 20 - 10).toFixed(1);
+        const isFallback = p.imagePaths.length === 0;
+        return `
+          <a href="${p.url}"
+             class="collage-card"
+             style="left: ${slot.left + Number(jitterX)}%; top: ${slot.top + Number(jitterY)}%; transform: rotate(${rot}deg); z-index: ${idx + 2};">
+            <div class="collage-thumb">
+              <img src="${p.primaryImage}" alt="${p.name}" class="${isFallback ? 'is-fallback' : ''}" />
+              <span class="collage-price">₹${p.price}</span>
+            </div>
+            <div class="collage-title">${p.name}</div>
+            <div class="collage-sub">${p.stockLabel}</div>
+          </a>
+        `;
+      }).join("");
+
+      // 2. Render Band 2 Overview Grid
+      document.getElementById("overview-grid").innerHTML = products.map(p => `
+        <a href="${p.url}" class="overview-card">
+          <div>
+            <h3>${p.name}</h3>
+            <p>${p.description}</p>
           </div>
-          <div class="collage-title">${item.name}</div>
-          <div class="collage-sub">${item.sub}</div>
+          <div class="overview-price">₹${p.price}</div>
         </a>
-      `;
-    }).join("");
+      `).join("");
+    }
+
+    // Render immediately from local SKU defaults, then refresh once Supabase replies
+    renderHome(window.folioCatalog.getActive());
+    window.folioCatalog.onChange(() => renderHome(window.folioCatalog.getActive()));
+
+    if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+      const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      window.folioCatalog.loadFromSupabase(sb);
+    }
   </script>
 </body>
 </html>

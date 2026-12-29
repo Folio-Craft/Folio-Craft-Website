@@ -1,6 +1,6 @@
 /**
  * Folio Craft — Shared SKU Product Data Structure & Catalog
- * Used by: index.html, shop.html, showcase.html, admin.html
+ * Used by: index.html, shop.html, product.html, showcase.html, admin.html
  */
 
 class Product {
@@ -34,19 +34,10 @@ class Product {
     this.images = Array.isArray(images) ? images : [];
   }
 
-  // --- Getters & Computed Properties ---
-  get stockQty() {
-    return this._stockQty;
-  }
+  get stockQty() { return this._stockQty; }
+  set stockQty(val) { this._stockQty = Math.max(0, Number(val) || 0); }
 
-  set stockQty(val) {
-    this._stockQty = Math.max(0, Number(val) || 0);
-  }
-
-  get marginAmount() {
-    return Math.max(0, this.price - this.makingCost);
-  }
-
+  get marginAmount() { return Math.max(0, this.price - this.makingCost); }
   get marginPercent() {
     if (this.price <= 0) return 0;
     return Number((((this.price - this.makingCost) / this.price) * 100).toFixed(1));
@@ -73,11 +64,11 @@ class Product {
     return this.imagePaths[0] || "assets/web_logo.svg";
   }
 
+  // Dedicated product page URL
   get url() {
-    return `shop.html?item=${this.id}`;
+    return `product.html?id=${this.id}`;
   }
 
-  // --- Helpers for Shop & Checkout ---
   getEffectivePrice(useVoucher = false) {
     return useVoucher ? this.voucherPrice : this.price;
   }
@@ -97,7 +88,6 @@ class Product {
     };
   }
 
-  // --- Stock Management ---
   adjustStock(delta) {
     this._stockQty = Math.max(0, this._stockQty + Number(delta));
     return this._stockQty;
@@ -114,7 +104,6 @@ class Product {
     return data;
   }
 
-  // Merge a raw Supabase row into this SKU
   mergeRemoteRow(row) {
     if (!row) return this;
     if (row.name !== undefined) this.name = row.name;
@@ -129,7 +118,6 @@ class Product {
   }
 }
 
-// Local SKU registry (maps Supabase IDs to local asset folders & image lists)
 const DEFAULT_SKU_SEED = [
   new Product({
     id: 1,
@@ -143,7 +131,7 @@ const DEFAULT_SKU_SEED = [
     stockQty: 25,
     category: "Stationery",
     folderPath: "assets/products/seed-bookmark/",
-    images: [] // e.g. ["main.jpg", "back.jpg"]
+    images: []
   }),
   new Product({
     id: 2,
@@ -217,56 +205,25 @@ class ProductCatalog {
     this._listeners.forEach(fn => fn(this.items));
   }
 
-  getAll() {
-    return this.items;
-  }
-
-  getActive() {
-    return this.items.filter(p => p.isActive);
-  }
-
-  getById(id) {
-    return this.items.find(p => Number(p.id) === Number(id)) || null;
-  }
-
-  getBySku(sku) {
-    return this.items.find(p => p.sku.toLowerCase() === String(sku).toLowerCase()) || null;
-  }
-
-  getTotalSheetsInStock() {
-    return this.items.reduce((sum, p) => sum + p.sheetsNeeded * p.stockQty, 0);
-  }
+  getAll() { return this.items; }
+  getActive() { return this.items.filter(p => p.isActive); }
+  getById(id) { return this.items.find(p => Number(p.id) === Number(id)) || null; }
+  getBySku(sku) { return this.items.find(p => p.sku.toLowerCase() === String(sku).toLowerCase()) || null; }
+  getTotalSheetsInStock() { return this.items.reduce((sum, p) => sum + p.sheetsNeeded * p.stockQty, 0); }
 
   async loadFromSupabase(sbClient) {
     if (!sbClient) return this.items;
-    const { data, error } = await sbClient
-      .from("products")
-      .select("*")
-      .order("id", { ascending: true });
-
+    const { data, error } = await sbClient.from("products").select("*").order("id", { ascending: true });
     if (error || !data) return this.items;
-
     data.forEach(row => {
       const existing = this.getById(row.id);
-      if (existing) {
-        existing.mergeRemoteRow(row);
-      } else {
-        this.items.push(
-          new Product({
-            id: row.id,
-            name: row.name,
-            description: row.description,
-            price: row.price,
-            voucherPrice: row.voucher_price,
-            makingCost: row.making_cost,
-            sheetsNeeded: row.sheets_needed,
-            stockQty: row.stock_qty,
-            isActive: row.is_active
-          })
-        );
-      }
+      if (existing) existing.mergeRemoteRow(row);
+      else this.items.push(new Product({
+        id: row.id, name: row.name, description: row.description, price: row.price,
+        voucherPrice: row.voucher_price, makingCost: row.making_cost,
+        sheetsNeeded: row.sheets_needed, stockQty: row.stock_qty, isActive: row.is_active
+      }));
     });
-
     this._emit();
     return this.items;
   }

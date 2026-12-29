@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product — Folio Craft</title>
+  <link rel="icon" type="image/svg+xml" href="assets/web_logo.svg" />
+  <link rel="stylesheet" href="style.css?v=3" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js?v=3"></script>
+  <script src="products.js?v=3"></script>
+  <script src="nav.js?v=3"></script>
+</head>
+<body class="shop-body">
+  <header class="top-nav">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/web_logo.svg" alt="Folio Craft Logo" />
+      <span>Folio Craft</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html" class="active">Shop</a>
+      <a href="showcase.html">Showcase</a>
+      <a href="admin.html" class="nav-admin">Admin</a>
+    </nav>
+  </header>
+
+  <main class="product-page-wrap">
+    <div class="breadcrumb">
+      <a href="shop.html">&larr; Back to Shop</a> / <span id="crumb-name">Product</span>
+    </div>
+
+    <div id="product-detail-root">
+      <p style="color:var(--muted);">Loading product...</p>
+    </div>
+  </main>
+
+  <div id="cart-bar" class="cart-bar" onclick="window.location.href='shop.html'">
+    <div class="cart-bar-left">
+      <span class="cart-count" id="bar-count">0</span>
+      <span id="bar-total">₹0</span>
+    </div>
+    <span style="font-size:0.88rem;font-weight:700;color:var(--accent-blue-soft);">Go to Cart &rarr;</span>
+  </div>
+
+  <footer>Folio Craft • Zero-Chemical Recycled Paper Utility • GBSS Shalamar Village</footer>
+
+  <script>
+    const sb = (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+      : null;
+
+    const params = new URLSearchParams(window.location.search);
+    const productId = Number(params.get("id") || params.get("item") || 1);
+
+    function renderBar() {
+      const cart = window.folioCart.getAll();
+      const ids = Object.keys(cart);
+      const bar = document.getElementById("cart-bar");
+      if (ids.length === 0) { bar.classList.remove("visible"); return; }
+      let totalQty = 0, totalAmt = 0;
+      ids.forEach(id => {
+        const p = window.folioCatalog.getById(id);
+        if (!p) return;
+        totalQty += cart[id];
+        totalAmt += p.price * cart[id];
+      });
+      document.getElementById("bar-count").textContent = totalQty;
+      document.getElementById("bar-total").textContent = "₹" + totalAmt;
+      bar.classList.add("visible");
+    }
+
+    function renderPage() {
+      const p = window.folioCatalog.getById(productId);
+      const root = document.getElementById("product-detail-root");
+      if (!p) {
+        root.innerHTML = `<div class="info-card"><h2>Product not found</h2><p><a href="shop.html">Return to Shop</a></p></div>`;
+        return;
+      }
+
+      document.title = `${p.name} — Folio Craft`;
+      document.getElementById("crumb-name").textContent = p.name;
+
+      const qty = window.folioCart.getQty(p.id);
+      const paths = p.imagePaths;
+      const isFallback = paths.length === 0;
+
+      const thumbsHtml = paths.length > 1
+        ? `<div class="detail-thumbs">${paths.map((src, i) => `
+            <button class="detail-thumb-btn ${i === 0 ? 'active' : ''}" onclick="setMainImg('${src}', this)">
+              <img src="${src}" alt="${p.name} view ${i + 1}" />
+            </button>`).join("")}</div>`
+        : "";
+
+      root.innerHTML = `
+        <div class="product-detail-layout">
+          <div>
+            <div class="detail-gallery-main">
+              <img id="main-product-img" src="${p.primaryImage}" alt="${p.name}" class="${isFallback ? 'is-fallback' : ''}" />
+              <span class="gallery-cat-badge">${p.category}</span>
+              <span class="stock-pill stock-${p.stockStatus}">${p.stockLabel}</span>
+            </div>
+            ${thumbsHtml}
+          </div>
+
+          <div class="detail-info-col">
+            <span class="gallery-sku">SKU: ${p.sku}</span>
+            <h1 class="detail-title">${p.name}</h1>
+            <p style="font-size:0.95rem;color:var(--muted);">${p.description}</p>
+
+            <div class="detail-price-box">
+              <div style="display:flex;align-items:baseline;gap:10px;">
+                <span class="detail-price-main">₹${p.price}</span>
+                <span class="gallery-voucher">₹${p.voucherPrice} with 1 kg notebook voucher</span>
+              </div>
+              <span style="font-size:0.78rem;color:var(--muted);">Pay directly at the Folio Craft stall upon pickup.</span>
+            </div>
+
+            <div class="detail-meta-grid">
+              <div class="detail-meta-item"><strong>Paper Recycled</strong><br />~${p.sheetsNeeded} waste sheets</div>
+              <div class="detail-meta-item"><strong>Material</strong><br />Zero-chemical pulp</div>
+              <div class="detail-meta-item"><strong>Live Stock</strong><br />${p.stockLabel}</div>
+              <div class="detail-meta-item"><strong>Category</strong><br />${p.category}</div>
+            </div>
+
+            <div style="margin-top:8px;">
+              ${qty === 0
+                ? `<button class="btn btn-block" onclick="changeQty(1)">Add to Pre-Order Cart</button>`
+                : `<div class="qty-stepper" style="margin-bottom:10px;">
+                    <button onclick="changeQty(-1)">&minus;</button>
+                    <span>${qty} in cart</span>
+                    <button onclick="changeQty(1)">+</button>
+                   </div>
+                   <a href="shop.html" class="btn btn-outline btn-block">Continue Shopping</a>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+      renderBar();
+    }
+
+    function setMainImg(src, btn) {
+      const img = document.getElementById("main-product-img");
+      img.src = src;
+      img.classList.remove("is-fallback");
+      document.querySelectorAll(".detail-thumb-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function changeQty(delta) {
+      window.folioCart.update(productId, delta);
+      renderPage();
+    }
+
+    renderPage();
+    window.folioCatalog.onChange(() => renderPage());
+    if (sb) window.folioCatalog.loadFromSupabase(sb);
+  </script>
+</body>
+</html>

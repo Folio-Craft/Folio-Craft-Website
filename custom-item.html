@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Item — Folio Craft</title>
+  <link rel="icon" type="image/png" href="assets/web_logo.png" />
+  <link rel="stylesheet" href="style.css?v=7" />
+  <script src="nav.js?v=7"></script>
+</head>
+<body class="shop-body">
+  <header class="top-nav">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/web_logo.png" alt="Folio Craft Logo" />
+      <span>Folio Craft</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html" class="active">Shop</a>
+      <a href="showcase.html">Showcase</a>
+      <a href="admin.html" class="nav-admin">Admin</a>
+    </nav>
+  </header>
+
+  <main class="product-page-wrap">
+    <div class="breadcrumb">
+      <a href="shop.html">&larr; Back to Shop</a> / <span>Custom Item</span>
+    </div>
+
+    <div class="product-detail-layout">
+      <!-- Left: Reference Image Upload & Live Preview -->
+      <div>
+        <div class="detail-gallery-main" id="preview-wrap">
+          <img id="ref-preview" src="assets/web_logo.png" alt="Reference preview" class="is-fallback" />
+          <span class="gallery-cat-badge">Custom</span>
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label for="ref-image">Reference Image (Required)</label>
+          <input type="file" id="ref-image" accept="image/*" onchange="handleImageUpload(event)" />
+          <small style="color:var(--muted);display:block;margin-top:4px;">Upload a sketch, photo, or reference of what you want molded.</small>
+        </div>
+      </div>
+
+      <!-- Right: Measurements, Thickness & Automatic Price Calculator -->
+      <div class="detail-info-col">
+        <span class="gallery-sku">SKU: FC-CUST-00</span>
+        <h1 class="detail-title">Custom Recycled Paper Item</h1>
+        <p style="font-size:0.9rem;color:var(--muted);">Enter your approximate size and material thickness for an instant starter price estimate.</p>
+
+        <div class="detail-meta-grid">
+          <div class="form-group" style="margin:0;">
+            <label for="cust-length">Length (cm)</label>
+            <input type="number" id="cust-length" min="1" max="100" value="10" oninput="calculatePrice()" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="cust-width">Width (cm)</label>
+            <input type="number" id="cust-width" min="1" max="100" value="10" oninput="calculatePrice()" />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin:0;">
+          <label for="cust-thickness">Material Thickness (mm)</label>
+          <select id="cust-thickness" class="sort-select" style="width:100%;padding:10px 12px;" onchange="calculatePrice()">
+            <option value="2">2 mm — Thin (bookmarks, tags)</option>
+            <option value="3">3 mm — Standard (coasters, cards)</option>
+            <option value="4" selected>4 mm — Rigid (trays, organizers)</option>
+            <option value="5">5 mm — Heavy Duty (pots, boxes)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin:0;">
+          <label for="cust-notes">Extra Notes (Optional)</label>
+          <input type="text" id="cust-notes" placeholder="e.g. matte finish, 2 compartments..." />
+        </div>
+
+        <div class="detail-price-box">
+          <span style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;">Estimated Price</span>
+          <div class="detail-price-main" id="calc-price">₹90</div>
+          <span id="calc-breakdown" style="font-size:0.78rem;color:var(--muted);">Base ₹40 + Area (100 cm²) × Thickness (4 mm)</span>
+        </div>
+
+        <button class="btn btn-block" onclick="addCustomToCart()">Add Custom Item to Cart</button>
+        <p id="custom-err" style="color:var(--danger);font-size:0.84rem;font-weight:700;"></p>
+      </div>
+    </div>
+  </main>
+
+  <footer>Folio Craft • Zero-Chemical Recycled Paper Utility • Delhi, India</footer>
+
+  <script>
+    const CUSTOM_SPECS_KEY = "folio_craft_custom_specs_v1";
+    let uploadedRefName = "";
+
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      uploadedRefName = file.name;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = document.getElementById("ref-preview");
+        img.src = ev.target.result;
+        img.classList.remove("is-fallback");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Basic starter price calculator (easy to replace later)
+    function calculatePrice() {
+      const length = Math.max(1, Number(document.getElementById("cust-length").value) || 0);
+      const width = Math.max(1, Number(document.getElementById("cust-width").value) || 0);
+      const thickness = Number(document.getElementById("cust-thickness").value) || 3;
+
+      const area = length * width;
+      const baseFee = 40;
+      const materialCost = area * (0.08 * thickness); // basic scaling by area & thickness
+      const estimated = Math.max(40, Math.round((baseFee + materialCost) / 5) * 5);
+
+      document.getElementById("calc-price").textContent = "₹" + estimated;
+      document.getElementById("calc-breakdown").textContent = `Base ₹${baseFee} + ${area} cm² at ${thickness} mm thickness`;
+      return { length, width, thickness, area, estimated };
+    }
+
+    function addCustomToCart() {
+      const errEl = document.getElementById("custom-err");
+      if (!uploadedRefName) {
+        errEl.textContent = "Please upload a reference image first.";
+        return;
+      }
+      errEl.textContent = "";
+
+      const { length, width, thickness, estimated } = calculatePrice();
+      const notes = document.getElementById("cust-notes").value.trim();
+      const customId = "custom-" + Date.now();
+
+      let specs = {};
+      try { specs = JSON.parse(localStorage.getItem(CUSTOM_SPECS_KEY) || "{}"); } catch {}
+      specs[customId] = {
+        length,
+        width,
+        thickness,
+        notes,
+        refName: uploadedRefName,
+        price: estimated
+      };
+      localStorage.setItem(CUSTOM_SPECS_KEY, JSON.stringify(specs));
+
+      window.folioCart.update(customId, 1);
+      window.location.href = "shop.html";
+    }
+
+    calculatePrice();
+  </script>
+</body>
+</html>

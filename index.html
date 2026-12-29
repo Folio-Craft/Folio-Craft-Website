@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Folio Craft — Zero-Chemical Recycled Paper Utility</title>
   <link rel="icon" type="image/png" href="assets/web_logo.png" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="products.js"></script>
+  <script src="config.js?v=7"></script>
+  <script src="products.js?v=7"></script>
+  <script src="nav.js?v=7"></script>
 </head>
 <body>
   <header class="top-nav">
@@ -49,9 +50,9 @@
     <!-- BAND 1: What Folio Craft Is -->
     <section class="full-band" id="about-business">
       <span class="band-eyebrow">What We Are</span>
-      <h2 class="band-title">A student-run circular paper venture turning ₹0 waste into everyday utility.</h2>
+      <h2 class="band-title">A circular paper studio turning ₹0 waste into everyday utility.</h2>
       <p class="band-lead">
-        Folio Craft collects used school notebooks through a campus exchange loop, breaks the paper down with zero toxic bleaches or chemical resins, and cold-presses it into rigid, biodegradable products. Students who drop off 1 kg of old notebooks earn a 20% discount voucher—keeping our raw material cost at zero while rewarding sustainability.
+        Folio Craft collects used school notebooks through a community exchange loop, breaks the paper down with zero toxic bleaches or chemical resins, and cold-presses it into rigid, biodegradable products. Drop off 1 kg of old notebooks to earn a 20% discount voucher—keeping raw material costs at zero while rewarding sustainability.
       </p>
       <div class="panel-grid-3">
         <div class="info-card">
@@ -60,43 +61,44 @@
         </div>
         <div class="info-card blue-tint">
           <h3>Closed-Loop Supply</h3>
-          <p>1 kg of collected student notebooks yields ~200 sheets of raw pulp in exchange for one 20% discount voucher at our stall.</p>
+          <p>1 kg of collected student notebooks yields ~200 sheets of raw pulp in exchange for one 20% discount voucher.</p>
         </div>
         <div class="info-card">
-          <h3>78–81% Gross Margin</h3>
-          <p>By eliminating raw paper costs, our handcrafted line stays affordable for students (₹20–₹75) while remaining sustainably profitable.</p>
+          <h3>Made to Order &amp; Custom</h3>
+          <p>From bookmarks to custom molded trays, our handcrafted line stays affordable while eliminating plastic waste.</p>
         </div>
       </div>
     </section>
 
-    <!-- BAND 2: Compact Shop Gallery Cards -->
+    <!-- BAND 2: 4 Random Products Matching Shop Gallery Cards -->
     <section class="full-band" id="products-overview">
       <span class="band-eyebrow">Our Catalog</span>
-      <h2 class="band-title">Five handcrafted products built for desks, plants, and daily carry.</h2>
+      <h2 class="band-title">Handcrafted products built for desks, plants, and daily carry.</h2>
       <p class="band-lead">
-        Every piece is pressed 3–5 mm thick and dried flat under weight to eliminate warping. Click any card to open it in the shop.
+        Every piece is pressed 3–5 mm thick and dried flat under weight to eliminate warping. Here are 4 picks from our lineup—click any card to view details.
       </p>
-      <div class="overview-grid" id="overview-grid"></div>
-      <div>
+      <div class="shop-grid" id="overview-grid" style="margin-bottom:22px;"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
         <a href="shop.html" class="btn">Open Full Shop &rarr;</a>
+        <a href="custom-item.html" class="btn btn-outline">Request Custom Item</a>
       </div>
     </section>
 
     <!-- BAND 3: Our Vision -->
     <section class="full-band" id="vision">
       <span class="band-eyebrow">Our Vision</span>
-      <h2 class="band-title">Scaling from one school desk to neighborhood nurseries and cafes.</h2>
+      <h2 class="band-title">Scaling from a single desk to neighborhood nurseries and cafes.</h2>
       <p class="band-lead">
-        We are starting with direct-to-student sales at school and zonal expos for immediate cash flow—while building a second B2B track supplying biodegradable sapling pots and cup trays to local nurseries and shops without massive factory minimum orders.
+        We run direct-to-buyer sales alongside a growing B2B track supplying biodegradable sapling pots, custom trays, and desk utility to local nurseries and shops—without massive factory minimum orders.
       </p>
       <div class="panel-grid-3">
         <div class="info-card">
-          <h3>Phase 1: Campus Stalls</h3>
-          <p>Validate demand, refine batch drying quality, and turn 15 kg of notebook waste into repeatable weekly stock.</p>
+          <h3>Phase 1: Direct &amp; Campus</h3>
+          <p>Refine batch drying quality and turn collected notebook waste into repeatable weekly stock and custom orders.</p>
         </div>
         <div class="info-card blue-tint">
           <h3>Phase 2: Precision Tooling</h3>
-          <p>Deploy our ₹20,000 NEEEV grant into aluminum molds and a heavy-duty pulper to scale from ~50 to ~250 units/week.</p>
+          <p>Invest grant and sales revenue into aluminum molds and a heavy-duty pulper to scale from ~50 to ~250 units/week.</p>
         </div>
         <div class="info-card">
           <h3>Phase 3: Local B2B Loop</h3>
@@ -105,11 +107,11 @@
       </div>
     </section>
 
-    <!-- BAND 4: About Us (5 Columns, Larger Names) -->
+    <!-- BAND 4: About Us (5 Columns) -->
     <section class="full-band" id="about-us">
       <span class="band-eyebrow">About Us</span>
       <h2 class="band-title">The five founders behind Folio Craft.</h2>
-      <p class="band-lead">GBSS Shalamar Village • Class 11 • NEEEV Startup Stormers Zonal Team.</p>
+      <p class="band-lead">GBSS Shalamar Village • Delhi • Built for NEEEV Startup Stormers &amp; beyond.</p>
       <div class="team-5-cols">
         <div class="member-col">
           <div class="member-role">CEO</div>
@@ -119,7 +121,7 @@
         <div class="member-col">
           <div class="member-role">CFO</div>
           <div class="member-name">Vaibhav Kumar</div>
-          <p class="member-bio">Manages unit economics, ₹20,000 grant allocation, profit splits, and this live ordering platform.</p>
+          <p class="member-bio">Manages unit economics, grant allocation, profit splits, and this live ordering platform.</p>
         </div>
         <div class="member-col">
           <div class="member-role">COO</div>
@@ -129,19 +131,19 @@
         <div class="member-col">
           <div class="member-role">CMO</div>
           <div class="member-name">Vishnu Kumar Jha</div>
-          <p class="member-bio">Runs branding, 15-person market validation surveys, stall outreach, and buyer feedback.</p>
+          <p class="member-bio">Runs branding, market validation surveys, stall outreach, and buyer feedback.</p>
         </div>
         <div class="member-col">
           <div class="member-role">HR</div>
           <div class="member-name">Raj Kumar</div>
-          <p class="member-bio">Coordinates team workflows, campus notebook collection drives, and 20% voucher tracking.</p>
+          <p class="member-bio">Coordinates team workflows, notebook collection drives, and 20% voucher tracking.</p>
         </div>
       </div>
     </section>
 
   </div>
 
-  <footer>Folio Craft • Zero-Chemical Recycled Paper Utility • GBSS Shalamar Village</footer>
+  <footer>Folio Craft • Zero-Chemical Recycled Paper Utility • Delhi, India</footer>
 
   <script>
     const slots = [
@@ -187,25 +189,29 @@
         `;
       }).join("");
 
-      // 2. Band 2 Compact Gallery Cards (smaller version of shop.html cards)
-      document.getElementById("overview-grid").innerHTML = products.map(p => {
+      // 2. Band 2: Pick up to 4 random products, rendered with full shop gallery cards
+      const featured = shuffle(products).slice(0, 4);
+      document.getElementById("overview-grid").innerHTML = featured.map(p => {
         const isFallback = p.imagePaths.length === 0;
         return `
-          <a href="${p.url}" class="gallery-card mini">
-            <div class="gallery-img-wrap">
-              <img src="${p.primaryImage}" alt="${p.name}" class="${isFallback ? 'is-fallback' : ''}" />
-              <span class="gallery-cat-badge">${p.category}</span>
-              <span class="stock-pill stock-${p.stockStatus}">${p.stockQty > 0 ? p.stockQty + ' left' : 'Order'}</span>
-            </div>
-            <div class="gallery-body">
-              <span class="gallery-sku">${p.sku}</span>
-              <div class="gallery-title">${p.name}</div>
-              <div class="gallery-price-row">
-                <span class="gallery-price">₹${p.price}</span>
-                <span class="gallery-voucher">₹${p.voucherPrice} w/ voucher</span>
+          <article class="gallery-card">
+            <a href="${p.url}" class="gallery-card-link">
+              <div class="gallery-img-wrap">
+                <img src="${p.primaryImage}" alt="${p.name}" class="${isFallback ? 'is-fallback' : ''}" />
+                <span class="gallery-cat-badge">${p.category}</span>
+                <span class="stock-pill stock-${p.stockStatus}">${p.stockQty > 0 ? p.stockQty + ' left' : 'Order'}</span>
+                <span class="gallery-sheets-tag">~${p.sheetsNeeded} sheets</span>
               </div>
-            </div>
-          </a>
+              <div class="gallery-body">
+                <span class="gallery-sku">${p.sku}</span>
+                <h3 class="gallery-title">${p.name}</h3>
+                <p class="gallery-desc">${p.description}</p>
+                <div class="gallery-price-row">
+                  <span class="gallery-price">₹${p.price}</span>
+                </div>
+              </div>
+            </a>
+          </article>
         `;
       }).join("");
     }

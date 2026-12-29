@@ -1,6 +1,6 @@
 /**
  * Folio Craft — Shared SKU Product Data Structure & Catalog
- * Used by: index.html, shop.html, product.html, showcase.html, admin.html
+ * Used by: index.html, shop.html, product.html, custom-item.html, showcase.html, admin.html
  */
 
 class Product {
@@ -64,7 +64,6 @@ class Product {
     return this.imagePaths[0] || "assets/web_logo.png";
   }
 
-  // Dedicated product page URL
   get url() {
     return `product.html?id=${this.id}`;
   }

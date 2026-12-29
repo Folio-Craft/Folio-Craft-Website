@@ -27,10 +27,7 @@
   <!-- WOODEN DESK HERO BANNER -->
   <section class="home-hero-wrapper">
     <div class="desk-banner">
-      <!-- Left: Randomized deformed overlapping grid of product links -->
       <div class="collage-stage" id="collage-stage" aria-label="Featured recycled paper products"></div>
-
-      <!-- Right: Stylized Folio Craft wordmark logo -->
       <div class="hero-brand-block">
         <img src="assets/web_logo.svg" alt="Folio Craft Emblem" class="hero-logo-mark" />
         <h1 class="hero-wordmark">Folio<span>Craft</span></h1>
@@ -72,12 +69,12 @@
       </div>
     </section>
 
-    <!-- BAND 2: Short Product Overview (dynamically populated from folioCatalog) -->
+    <!-- BAND 2: Compact Shop Gallery Cards -->
     <section class="full-band" id="products-overview">
       <span class="band-eyebrow">Our Catalog</span>
       <h2 class="band-title">Five handcrafted products built for desks, plants, and daily carry.</h2>
       <p class="band-lead">
-        Every piece is pressed 3–5 mm thick and dried flat under weight to eliminate warping. Click any item to jump straight to our live storefront.
+        Every piece is pressed 3–5 mm thick and dried flat under weight to eliminate warping. Click any card to open it in the shop.
       </p>
       <div class="overview-grid" id="overview-grid"></div>
       <div>
@@ -108,7 +105,7 @@
       </div>
     </section>
 
-    <!-- BAND 4: About Us (5 Columns) -->
+    <!-- BAND 4: About Us (5 Columns, Larger Names) -->
     <section class="full-band" id="about-us">
       <span class="band-eyebrow">About Us</span>
       <h2 class="band-title">The five founders behind Folio Craft.</h2>
@@ -165,7 +162,7 @@
     }
 
     function renderHome(products) {
-      // 1. Render randomized wooden-desk collage
+      // 1. Randomized wooden-desk collage
       const stage = document.getElementById("collage-stage");
       const shuffledItems = shuffle(products);
       const chosenSlots = shuffle(slots);
@@ -190,19 +187,29 @@
         `;
       }).join("");
 
-      // 2. Render Band 2 Overview Grid
-      document.getElementById("overview-grid").innerHTML = products.map(p => `
-        <a href="${p.url}" class="overview-card">
-          <div>
-            <h3>${p.name}</h3>
-            <p>${p.description}</p>
-          </div>
-          <div class="overview-price">₹${p.price}</div>
-        </a>
-      `).join("");
+      // 2. Band 2 Compact Gallery Cards (smaller version of shop.html cards)
+      document.getElementById("overview-grid").innerHTML = products.map(p => {
+        const isFallback = p.imagePaths.length === 0;
+        return `
+          <a href="${p.url}" class="gallery-card mini">
+            <div class="gallery-img-wrap">
+              <img src="${p.primaryImage}" alt="${p.name}" class="${isFallback ? 'is-fallback' : ''}" />
+              <span class="gallery-cat-badge">${p.category}</span>
+              <span class="stock-pill stock-${p.stockStatus}">${p.stockQty > 0 ? p.stockQty + ' left' : 'Order'}</span>
+            </div>
+            <div class="gallery-body">
+              <span class="gallery-sku">${p.sku}</span>
+              <div class="gallery-title">${p.name}</div>
+              <div class="gallery-price-row">
+                <span class="gallery-price">₹${p.price}</span>
+                <span class="gallery-voucher">₹${p.voucherPrice} w/ voucher</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join("");
     }
 
-    // Render immediately from local SKU defaults, then refresh once Supabase replies
     renderHome(window.folioCatalog.getActive());
     window.folioCatalog.onChange(() => renderHome(window.folioCatalog.getActive()));
 

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop — Folio Craft</title>
+  <link rel="icon" type="image/svg+xml" href="assets/web_logo.svg" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="products.js"></script>
+</head>
+<body class="shop-body">
+  <header class="top-nav">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/web_logo.svg" alt="Folio Craft Logo" />
+      <span>Folio Craft</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html" class="active">Shop</a>
+      <a href="showcase.html">NEEEV Showcase</a>
+      <a href="admin.html" class="nav-admin">Team Admin</a>
+    </nav>
+  </header>
+
+  <!-- Decathlon-style Sticky Filter & Search Toolbar -->
+  <div class="shop-toolbar">
+    <div class="shop-toolbar-inner">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search bookmarks, pots, coasters..." oninput="applyFilters()" />
+      </div>
+      <div class="filter-pills" id="category-pills">
+        <button class="pill-btn active" onclick="setCategory('All', this)">All</button>
+        <button class="pill-btn" onclick="setCategory('Stationery', this)">Stationery</button>
+        <button class="pill-btn" onclick="setCategory('Garden', this)">Garden</button>
+        <button class="pill-btn" onclick="setCategory('Desk', this)">Desk</button>
+        <button class="pill-btn" onclick="setCategory('Home', this)">Home</button>
+      </div>
+      <select id="sort-select" class="sort-select" onchange="applyFilters()">
+        <option value="featured">Sort: Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+      </select>
+    </div>
+  </div>
+
+  <main class="shop-container">
+    <div class="voucher-strip">
+      <span><strong>Notebook Exchange Deal:</strong> Bring 1 kg of used notebooks to the stall for <strong>20% off</strong> your entire order.</span>
+      <span id="results-count" style="font-size:0.82rem;opacity:0.9;">Loading catalog...</span>
+    </div>
+
+    <div class="shop-grid" id="shop-grid"></div>
+  </main>
+
+  <!-- Floating Cart Bar -->
+  <div id="cart-bar" class="cart-bar" onclick="openDrawer()">
+    <div class="cart-bar-left">
+      <span class="cart-count" id="bar-count">0</span>
+      <span id="bar-total">₹0</span>
+    </div>
+    <span style="font-size:0.9rem;font-weight:700;color:var(--accent-blue-soft);">Review Pre-Order &rarr;</span>
+  </div>
+
+  <!-- Overlay -->
+  <div id="overlay" class="overlay" onclick="closeAllOverlays()"></div>
+
+  <!-- Slide-over Cart Drawer -->
+  <aside id="cart-drawer" class="drawer" aria-label="Shopping cart">
+    <div class="drawer-head">
+      <h3>Your Pre-Order Cart</h3>
+      <button class="icon-close" onclick="closeAllOverlays()">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div id="drawer-items"></div>
+
+      <label class="checkbox-card">
+        <input type="checkbox" id="voucher-toggle" onchange="renderCart()" style="margin-top:3px;" />
+        <span>
+          <strong>Apply 20% Notebook Voucher</strong><br />
+          I will bring 1 kg of used notebooks on pickup at the stall.
+        </span>
+      </label>
+
+      <div class="totals-box">
+        <div class="totals-row"><span>Subtotal</span><span id="sub-total">₹0</span></div>
+        <div class="totals-row" id="discount-row" style="display:none;color:var(--primary);font-weight:700;">
+          <span>Voucher Discount (-20%)</span><span id="discount-amt">-₹0</span>
+        </div>
+        <div class="totals-row final"><span>Pay at Stall</span><span id="final-total">₹0</span></div>
+      </div>
+
+      <div class="form-group">
+        <label for="cust-name">Full Name</label>
+        <input type="text" id="cust-name" placeholder="e.g. Rohan Verma" />
+      </div>
+      <div class="form-group">
+        <label for="cust-contact">Class &amp; Section / Phone</label>
+        <input type="text" id="cust-contact" placeholder="e.g. 11-B / 98XXXXXX10" />
+      </div>
+
+      <button id="submit-btn" class="btn btn-block" onclick="placeOrder()">Confirm Pre-Order</button>
+      <p id="order-err" style="color:var(--danger);font-size:0.84rem;margin-top:8px;font-weight:700;"></p>
+    </div>
+  </aside>
+
+  <!-- Quick-View Product Detail Modal (also opens via shop.html?item=<id>) -->
+  <div id="detail-modal" class="modal" aria-label="Product details">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span id="detail-sku" class="gallery-sku"></span>
+      <button class="icon-close" style="background:var(--surface);color:var(--primary);" onclick="closeAllOverlays()">&times;</button>
+    </div>
+    <div class="gallery-img-wrap" style="border-radius:var(--radius-sm);border:1.5px solid var(--border);margin-bottom:14px;cursor:default;">
+      <img id="detail-img" src="assets/web_logo.svg" alt="" class="is-fallback" />
+      <span id="detail-cat" class="gallery-cat-badge"></span>
+      <span id="detail-stock" class="stock-pill"></span>
+    </div>
+    <h2 id="detail-name" style="color:var(--primary);font-size:1.3rem;margin-bottom:6px;"></h2>
+    <p id="detail-desc" style="font-size:0.9rem;color:var(--muted);margin-bottom:12px;"></p>
+    <div class="gallery-price-row">
+      <span id="detail-price" class="gallery-price"></span>
+      <span id="detail-voucher" class="gallery-voucher"></span>
+      <span id="detail-sheets" style="font-size:0.78rem;color:var(--muted);font-weight:600;"></span>
+    </div>
+    <div id="detail-actions"></div>
+  </div>
+
+  <!-- Confirmation Receipt Modal -->
+  <div id="receipt-modal" class="modal" style="text-align:center;">
+    <p style="font-size:0.78rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:0.08em;">Pre-Order Confirmed</p>
+    <h3 style="margin-top:4px;font-size:1.25rem;color:var(--text);">Order Reserved at Folio Craft</h3>
+    <div id="receipt-code" class="order-code-badge">FC-000</div>
+    <p id="receipt-summary" style="font-size:0.9rem;color:var(--muted);margin-bottom:18px;"></p>
+    <button class="btn btn-block" onclick="closeAllOverlays()">Continue Browsing</button>
+  </div>
+
+  <footer>Folio Craft • Zero-Chemical Recycled Paper Utility • GBSS Shalamar Village</footer>
+
+  <script>
+    const sb = (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+      : null;
+
+    let selectedCategory = "All";
+    let cart = {}; // product_id -> qty
+    let activeDetailId = null;
+
+    function setCategory(cat, btn) {
+      selectedCategory = cat;
+      document.querySelectorAll("#category-pills .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = document.getElementById("search-input").value.trim().toLowerCase();
+      const sortMode = document.getElementById("sort-select").value;
+
+      let list = window.folioCatalog.getActive().filter(p => {
+        const matchesCat = selectedCategory === "All" || p.category === selectedCategory;
+        const matchesSearch = !query || p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query) || p.sku.toLowerCase().includes(query);
+        return matchesCat && matchesSearch;
+      });
+
+      if (sortMode === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
+      if (sortMode === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
+
+      document.getElementById("results-count").textContent = `${list.length} product${list.length === 1 ? "" : "s"}`;
+      renderShopGrid(list);
+    }
+
+    function renderShopGrid(list) {
+      const grid = document.getElementById("shop-grid");
+      if (list.length === 0) {
+        grid.innerHTML = `<p style="color:var(--muted);padding:20px 0;">No products match your filter.</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const qty = cart[p.id] || 0;
+        const isFallback = p.imagePaths.length === 0;
+        return `
+          <article class="gallery-card">
+            <div class="gallery-img-wrap" onclick="openDetail(${p.id})">
+              <img src="${p.primaryImage}" alt="${p.name}" class="${isFallback ? 'is-fallback' : ''}" />
+              <span class="gallery-cat-badge">${p.category}</span>
+              <span class="stock-pill stock-${p.stockStatus}">${p.stockLabel}</span>
+              <span class="gallery-sheets-tag">Saves ~${p.sheetsNeeded} sheets</span>
+            </div>
+            <div class="gallery-body">
+              <span class="gallery-sku">${p.sku}</span>
+              <h3 class="gallery-title" onclick="openDetail(${p.id})">${p.name}</h3>
+              <p class="gallery-desc">${p.description}</p>
+              <div class="gallery-price-row">
+                <span class="gallery-price">₹${p.price}</span>
+                <span class="gallery-voucher">₹${p.voucherPrice} w/ voucher</span>
+              </div>
+              ${qty === 0
+                ? `<button class="btn btn-block btn-sm" onclick="updateCart(${p.id}, 1)">Add to Pre-Order</button>`
+                : `<div class="qty-stepper">
+                    <button onclick="updateCart(${p.id}, -1)">&minus;</button>
+                    <span>${qty}</span>
+                    <button onclick="updateCart(${p.id}, 1)">+</button>
+                   </div>`
+              }
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function updateCart(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      applyFilters();
+      renderCart();
+      if (activeDetailId === id && document.getElementById("detail-modal").classList.contains("open")) {
+        renderDetailActions(window.folioCatalog.getById(id));
+      }
+    }
+
+    function renderCart() {
+      const ids = Object.keys(cart);
+      const bar = document.getElementById("cart-bar");
+      if (ids.length === 0) {
+        bar.classList.remove("visible");
+        if (document.getElementById("cart-drawer").classList.contains("open")) closeAllOverlays();
+        return;
+      }
+
+      const useVoucher = document.getElementById("voucher-toggle").checked;
+      let totalQty = 0;
+      let rawSub = 0;
+      let finalTotal = 0;
+
+      const itemsHtml = ids.map(id => {
+        const p = window.folioCatalog.getById(id);
+        if (!p) return "";
+        const qty = cart[id];
+        const unit = p.getEffectivePrice(useVoucher);
+        totalQty += qty;
+        rawSub += p.price * qty;
+        finalTotal += unit * qty;
+        return `
+          <div class="drawer-item">
+            <div>
+              <strong style="color:var(--primary);">${p.name}</strong><br />
+              <small style="color:var(--muted);">₹${unit} × ${qty} = ₹${unit * qty}</small>
+            </div>
+            <div class="qty-stepper" style="width:106px;">
+              <button onclick="updateCart(${p.id}, -1)">&minus;</button>
+              <span>${qty}</span>
+              <button onclick="updateCart(${p.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("bar-count").textContent = totalQty;
+      document.getElementById("bar-total").textContent = "₹" + finalTotal;
+      bar.classList.add("visible");
+
+      document.getElementById("drawer-items").innerHTML = itemsHtml;
+      document.getElementById("sub-total").textContent = "₹" + rawSub;
+      const discount = rawSub - finalTotal;
+      document.getElementById("discount-row").style.display = discount > 0 ? "flex" : "none";
+      document.getElementById("discount-amt").textContent = "-₹" + discount;
+      document.getElementById("final-total").textContent = "₹" + finalTotal;
+    }
+
+    function openDetail(id) {
+      const p = window.folioCatalog.getById(id);
+      if (!p) return;
+      activeDetailId = p.id;
+      const imgEl = document.getElementById("detail-img");
+      imgEl.src = p.primaryImage;
+      imgEl.className = p.imagePaths.length === 0 ? "is-fallback" : "";
+      document.getElementById("detail-sku").textContent = p.sku;
+      document.getElementById("detail-cat").textContent = p.category;
+      const stockEl = document.getElementById("detail-stock");
+      stockEl.textContent = p.stockLabel;
+      stockEl.className = `stock-pill stock-${p.stockStatus}`;
+      document.getElementById("detail-name").textContent = p.name;
+      document.getElementById("detail-desc").textContent = p.description;
+      document.getElementById("detail-price").textContent = "₹" + p.price;
+      document.getElementById("detail-voucher").textContent = `₹${p.voucherPrice} w/ voucher`;
+      document.getElementById("detail-sheets").textContent = `• Recycles ~${p.sheetsNeeded} sheets`;
+      renderDetailActions(p);
+
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("detail-modal").classList.add("open");
+    }
+
+    function renderDetailActions(p) {
+      const qty = cart[p.id] || 0;
+      document.getElementById("detail-actions").innerHTML = qty === 0
+        ? `<button class="btn btn-block" onclick="updateCart(${p.id}, 1)">Add to Pre-Order</button>`
+        : `<div class="qty-stepper" style="margin-bottom:10px;">
+            <button onclick="updateCart(${p.id}, -1)">&minus;</button>
+            <span>${qty} in cart</span>
+            <button onclick="updateCart(${p.id}, 1)">+</button>
+           </div>
+           <button class="btn btn-block" onclick="closeAllOverlays(); openDrawer();">Go to Cart &rarr;</button>`;
+    }
+
+    function openDrawer() {
+      document.getElementById("detail-modal").classList.remove("open");
+      document.getElementById("receipt-modal").classList.remove("open");
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("cart-drawer").classList.add("open");
+      document.getElementById("order-err").textContent = "";
+    }
+
+    function closeAllOverlays() {
+      document.getElementById("overlay").classList.remove("open");
+      document.getElementById("cart-drawer").classList.remove("open");
+      document.getElementById("detail-modal").classList.remove("open");
+      document.getElementById("receipt-modal").classList.remove("open");
+    }
+
+    async function placeOrder() {
+      const name = document.getElementById("cust-name").value.trim();
+      const contact = document.getElementById("cust-contact").value.trim();
+      const errEl = document.getElementById("order-err");
+      const btn = document.getElementById("submit-btn");
+
+      if (!name || !contact) {
+        errEl.textContent = "Please enter your name and class/phone number.";
+        return;
+      }
+      if (!sb) {
+        errEl.textContent = "Database not configured. Check config.js.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      errEl.textContent = "";
+
+      const useVoucher = document.getElementById("voucher-toggle").checked;
+      let total = 0;
+      const items = Object.keys(cart).map(id => {
+        const p = window.folioCatalog.getById(id);
+        const qty = cart[id];
+        total += p.getEffectivePrice(useVoucher) * qty;
+        return p.toOrderItem(qty, useVoucher);
+      });
+
+      const orderCode = "FC-" + Math.floor(100 + Math.random() * 900);
+      const { data: order, error } = await sb.from("orders")
+        .insert({ order_code: orderCode, customer_name: name, contact, use_voucher: useVoucher, total_amount: total })
+        .select().single();
+
+      if (error) {
+        errEl.textContent = "Could not place order: " + error.message;
+        btn.disabled = false;
+        btn.textContent = "Confirm Pre-Order";
+        return;
+      }
+
+      await sb.from("order_items").insert(items.map(i => ({ ...i, order_id: order.id })));
+
+      cart = {};
+      applyFilters();
+      renderCart();
+      document.getElementById("cust-name").value = "";
+      document.getElementById("cust-contact").value = "";
+      btn.disabled = false;
+      btn.textContent = "Confirm Pre-Order";
+
+      document.getElementById("cart-drawer").classList.remove("open");
+      document.getElementById("receipt-code").textContent = orderCode;
+      document.getElementById("receipt-summary").textContent = `Show this code at the Folio Craft stall. Total payable at pickup: ₹${total}${useVoucher ? " (with 1 kg notebook voucher)" : ""}.`;
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("receipt-modal").classList.add("open");
+    }
+
+    // Boot: render local SKU defaults immediately, then sync with Supabase
+    applyFilters();
+    window.folioCatalog.onChange(() => applyFilters());
+
+    if (sb) {
+      window.folioCatalog.loadFromSupabase(sb).then(() => {
+        const params = new URLSearchParams(window.location.search);
+        const itemId = params.get("item");
+        if (itemId) openDetail(Number(itemId));
+      });
+    } else {
+      const params = new URLSearchParams(window.location.search);
+      const itemId = params.get("item");
+      if (itemId) openDetail(Number(itemId));
+    }
+  </script>
+</body>
+</html>

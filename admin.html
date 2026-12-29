@@ -3,246 +3,271 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Folio Craft — Admin Dashboard</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Team Portal — Folio Craft</title>
   <link rel="icon" type="image/png" href="assets/web_logo.png" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=8" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
+  <script src="config.js?v=8"></script>
+  <script src="products.js?v=8"></script>
+  <script src="nav.js?v=8"></script>
 </head>
-<body>
-  <header class="site-header">
-    <a href="index.html" class="brand-wrap">
-      <img src="assets/web_logo.png" alt="Folio Craft Logo" class="brand-logo" />
-      <div class="brand-text">
-        <h1>Folio Craft Admin</h1>
-        <p>Orders, Raw Materials &amp; Unit Finance</p>
-      </div>
+<body class="shop-body">
+  <header class="top-nav">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/web_logo.png" alt="Folio Craft Logo" />
+      <span>Folio Craft Team</span>
     </a>
-    <div class="header-actions">
-      <a href="index.html" class="admin-link">Public QR View</a>
-    </div>
+    <nav class="nav-links">
+      <a href="index.html">Public Site</a>
+      <a href="shop.html">Shop</a>
+    </nav>
   </header>
 
-  <main>
-    <!-- Login View -->
-    <div id="login-box" class="auth-card">
-      <h2 style="color:var(--primary);margin-bottom:6px;font-size:1.25rem;">Team Sign In</h2>
-      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:18px;">Access live pre-orders, raw material counts, and stock controls.</p>
-      <div class="form-group"><label for="email">Admin Email</label><input type="email" id="email" placeholder="you@example.com" /></div>
-      <div class="form-group"><label for="password">Password</label><input type="password" id="password" /></div>
+  <main class="admin-wrap">
+    <!-- Login Gate -->
+    <div id="login-view" class="info-card" style="max-width:420px;margin:40px auto;padding:26px;">
+      <h2 style="color:var(--primary);margin-bottom:6px;">Team Sign In</h2>
+      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:18px;">Authorized Folio Craft team members only.</p>
+      <div class="form-group">
+        <label for="admin-email">Email</label>
+        <input type="email" id="admin-email" placeholder="team@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="admin-password">Password</label>
+        <input type="password" id="admin-password" placeholder="••••••••" />
+      </div>
       <button class="btn btn-block" onclick="signIn()">Sign In</button>
-      <p id="login-err" style="color:var(--danger);font-size:0.84rem;margin-top:10px;"></p>
+      <p id="login-err" style="color:var(--danger);font-size:0.84rem;margin-top:10px;font-weight:700;"></p>
     </div>
 
-    <!-- Dashboard View -->
-    <div id="dashboard" style="display:none;">
-      <div class="section-head" style="flex-wrap:wrap;">
-        <h2>Live Operations Overview</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" onclick="exportCSV()">Export CSV</button>
-          <button class="btn btn-outline btn-sm" onclick="loadDashboard()">Refresh</button>
-          <button class="btn btn-danger btn-sm" onclick="signOut()">Sign Out</button>
+    <!-- Authenticated Dashboard -->
+    <div id="dashboard-view" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <div>
+          <h1 style="color:var(--primary);font-size:1.6rem;">Team Dashboard</h1>
+          <p id="admin-user-email" style="font-size:0.82rem;color:var(--muted);"></p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-outline" onclick="loadDashboardData()">Refresh</button>
+          <button class="btn btn-sm btn-danger" onclick="signOut()">Sign Out</button>
         </div>
       </div>
 
+      <!-- KPI Cards -->
       <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Active Revenue</div>
-          <div class="kpi-val" id="kpi-rev">₹0</div>
-          <div class="kpi-sub" id="kpi-orders-count">0 active orders</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Est. Gross Profit</div>
-          <div class="kpi-val" id="kpi-profit">₹0</div>
-          <div class="kpi-sub" id="kpi-cost">Cost: ₹0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">50 / 50 Split</div>
-          <div class="kpi-val" id="kpi-split">₹0</div>
-          <div class="kpi-sub">Reserve &amp; Team Payout each</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Sheets Needed</div>
-          <div class="kpi-val" id="kpi-sheets">0</div>
-          <div class="kpi-sub">Pending pre-orders only</div>
-        </div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-pending">0</div><div class="kpi-label">Pending Orders</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-total-orders">0</div><div class="kpi-label">Total Orders</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-revenue">₹0</div><div class="kpi-label">Total Value</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-sheets">0</div><div class="kpi-label">Sheets Saved</div></div>
       </div>
 
-      <!-- Incoming Orders -->
-      <div class="panel-card">
-        <div class="section-head" style="margin-bottom:10px;">
-          <h2>Pre-Orders Queue</h2>
-        </div>
-        <div class="filter-pills">
-          <button class="pill-btn active" onclick="setFilter('all', this)">All</button>
-          <button class="pill-btn" onclick="setFilter('pending', this)">Pending</button>
-          <button class="pill-btn" onclick="setFilter('completed', this)">Completed</button>
-          <button class="pill-btn" onclick="setFilter('cancelled', this)">Cancelled</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>ID</th><th>Buyer</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr>
-            </thead>
-            <tbody id="orders-body"></tbody>
-          </table>
-        </div>
+      <!-- Simple Mobile-Friendly Tabs -->
+      <div class="admin-tabs">
+        <button class="pill-btn active" onclick="switchTab('orders', this)">Orders</button>
+        <button class="pill-btn" onclick="switchTab('stock', this)">Stock Manager</button>
+        <button class="pill-btn" onclick="switchTab('export', this)">Export &amp; Summary</button>
       </div>
 
-      <!-- Live Stock Manager -->
-      <div class="panel-card">
-        <h2>Quick Inventory Editor</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Product</th><th>Price</th><th>Sheets / Unit</th><th>Live Stock</th></tr>
-            </thead>
-            <tbody id="stock-body"></tbody>
-          </table>
+      <!-- Tab 1: Orders -->
+      <section id="tab-orders">
+        <div class="filter-pills" style="margin-bottom:12px;">
+          <button class="pill-btn active" onclick="setOrderFilter('All', this)">All</button>
+          <button class="pill-btn" onclick="setOrderFilter('Pending', this)">Pending</button>
+          <button class="pill-btn" onclick="setOrderFilter('Completed', this)">Completed</button>
+          <button class="pill-btn" onclick="setOrderFilter('Cancelled', this)">Cancelled</button>
         </div>
-      </div>
+        <div id="orders-list"><p style="color:var(--muted);">Loading orders...</p></div>
+      </section>
+
+      <!-- Tab 2: Stock Manager -->
+      <section id="tab-stock" style="display:none;">
+        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">Tap + or &minus; to update live product stock counts. Changes save automatically.</p>
+        <div id="stock-list"></div>
+      </section>
+
+      <!-- Tab 3: Export -->
+      <section id="tab-export" style="display:none;">
+        <div class="info-card">
+          <h3 style="margin-bottom:8px;">Backup Orders to Spreadsheet (CSV)</h3>
+          <p style="margin-bottom:14px;">Download all pre-orders as a CSV file you can open in Excel or Google Sheets.</p>
+          <button class="btn" onclick="exportCSV()">Download Orders CSV</button>
+        </div>
+      </section>
     </div>
   </main>
 
   <script>
-    const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    const sb = (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+      : null;
+
     let allOrders = [];
-    let currentFilter = 'all';
+    let orderItemsMap = {};
+    let currentOrderFilter = "All";
 
     async function checkSession() {
+      if (!sb) return;
       const { data: { session } } = await sb.auth.getSession();
-      if (session) {
-        document.getElementById('login-box').style.display = 'none';
-        document.getElementById('dashboard').style.display = 'block';
-        loadDashboard();
-      } else {
-        document.getElementById('login-box').style.display = 'block';
-        document.getElementById('dashboard').style.display = 'none';
-      }
+      if (session) showDashboard(session.user);
     }
 
     async function signIn() {
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-      const err = document.getElementById('login-err');
-      err.textContent = '';
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { err.textContent = error.message; return; }
-      checkSession();
+      const email = document.getElementById("admin-email").value.trim();
+      const password = document.getElementById("admin-password").value;
+      const errEl = document.getElementById("login-err");
+      errEl.textContent = "";
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { errEl.textContent = error.message; return; }
+      showDashboard(data.user);
     }
 
     async function signOut() {
       await sb.auth.signOut();
-      checkSession();
+      document.getElementById("dashboard-view").style.display = "none";
+      document.getElementById("login-view").style.display = "block";
     }
 
-    function setFilter(filter, btn) {
-      currentFilter = filter;
-      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    function showDashboard(user) {
+      document.getElementById("login-view").style.display = "none";
+      document.getElementById("dashboard-view").style.display = "block";
+      document.getElementById("admin-user-email").textContent = user.email;
+      loadDashboardData();
+    }
+
+    function switchTab(tabName, btn) {
+      ["orders", "stock", "export"].forEach(t => {
+        document.getElementById("tab-" + t).style.display = t === tabName ? "block" : "none";
+      });
+      document.querySelectorAll(".admin-tabs .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function setOrderFilter(filter, btn) {
+      currentOrderFilter = filter;
+      btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
       renderOrders();
     }
 
-    async function loadDashboard() {
-      const [{ data: orders }, { data: products }] = await Promise.all([
-        sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }),
-        sb.from('products').select('*').order('id')
+    async function loadDashboardData() {
+      const [{ data: orders }, { data: items }] = await Promise.all([
+        sb.from("orders").select("*").order("id", { ascending: false }),
+        sb.from("order_items").select("*")
       ]);
-
       allOrders = orders || [];
-      renderKPIs();
-      renderOrders();
-      renderStock(products || []);
-    }
-
-    function renderKPIs() {
-      let rev = 0, cost = 0, sheetsNeeded = 0, activeCount = 0;
-      allOrders.forEach(o => {
-        if (o.status !== 'cancelled') {
-          activeCount++;
-          rev += Number(o.total_amount);
-          (o.order_items || []).forEach(i => {
-            cost += Number(i.unit_cost) * i.qty;
-            if (o.status === 'pending') sheetsNeeded += Number(i.sheets_per_unit) * i.qty;
-          });
-        }
+      orderItemsMap = {};
+      (items || []).forEach(it => {
+        if (!orderItemsMap[it.order_id]) orderItemsMap[it.order_id] = [];
+        orderItemsMap[it.order_id].push(it);
       });
 
-      const profit = Math.max(0, rev - cost);
-      document.getElementById('kpi-rev').textContent = '₹' + rev.toFixed(0);
-      document.getElementById('kpi-orders-count').textContent = `${activeCount} active order${activeCount === 1 ? '' : 's'}`;
-      document.getElementById('kpi-profit').textContent = '₹' + profit.toFixed(0);
-      document.getElementById('kpi-cost').textContent = 'Cost: ₹' + cost.toFixed(0);
-      document.getElementById('kpi-split').textContent = '₹' + (profit / 2).toFixed(0);
-      document.getElementById('kpi-sheets').textContent = sheetsNeeded;
+      await window.folioCatalog.loadFromSupabase(sb);
+      renderKPIs(items || []);
+      renderOrders();
+      renderStock();
+    }
+
+    function renderKPIs(items) {
+      const pending = allOrders.filter(o => (o.status || "Pending") === "Pending").length;
+      const revenue = allOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const sheets = items.reduce((s, it) => s + (Number(it.sheets_per_unit || 0) * Number(it.qty || 0)), 0);
+      document.getElementById("kpi-pending").textContent = pending;
+      document.getElementById("kpi-total-orders").textContent = allOrders.length;
+      document.getElementById("kpi-revenue").textContent = "₹" + revenue;
+      document.getElementById("kpi-sheets").textContent = sheets;
     }
 
     function renderOrders() {
-      const filtered = currentFilter === 'all' ? allOrders : allOrders.filter(o => o.status === currentFilter);
-      const tbody = document.getElementById('orders-body');
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px;">No ${currentFilter === 'all' ? '' : currentFilter + ' '}orders yet.</td></tr>`;
+      const container = document.getElementById("orders-list");
+      const list = allOrders.filter(o => currentOrderFilter === "All" || (o.status || "Pending") === currentOrderFilter);
+      if (list.length === 0) {
+        container.innerHTML = `<div class="info-card"><p>No orders found for "${currentOrderFilter}".</p></div>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map(o => {
-        const itemsText = (o.order_items || []).map(i => `${i.qty}× ${i.product_name}`).join('<br>');
+      container.innerHTML = list.map(o => {
+        const status = o.status || "Pending";
+        const badgeCls = status === "Completed" ? "status-done" : status === "Cancelled" ? "status-cancelled" : "status-pending";
+        const items = orderItemsMap[o.id] || [];
+        const itemsHtml = items.map(it => `<li>${it.qty}× ${it.product_name} (₹${it.unit_price})</li>`).join("");
+        const phone = o.phone || (o.contact ? o.contact.split("|")[0].trim() : "");
         return `
-          <tr>
-            <td><strong>${o.order_code}</strong>${o.use_voucher ? '<br><small style="color:var(--primary);font-weight:600;">Voucher</small>' : ''}</td>
-            <td>${o.customer_name}<br><small style="color:var(--muted);">${o.contact}</small></td>
-            <td>${itemsText}</td>
-            <td><strong>₹${o.total_amount}</strong></td>
-            <td><span class="status-badge status-${o.status}">${o.status}</span></td>
-            <td style="white-space:nowrap;">
-              ${o.status === 'pending' ? `
-                <button class="btn btn-sm" onclick="setStatus('${o.id}', 'completed')">Done</button>
-                <button class="btn btn-danger btn-sm" onclick="setStatus('${o.id}', 'cancelled')">Cancel</button>
-              ` : '—'}
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderStock(products) {
-      const tbody = document.getElementById('stock-body');
-      tbody.innerHTML = products.map(p => `
-        <tr>
-          <td><strong>${p.name}</strong></td>
-          <td>₹${p.price} <small style="color:var(--muted);">(₹${p.voucher_price})</small></td>
-          <td>${p.sheets_needed} sheets</td>
-          <td>
-            <div class="qty-stepper" style="width:118px;">
-              <button onclick="adjustStock(${p.id}, ${Math.max(0, p.stock_qty - 1)})">&minus;</button>
-              <span>${p.stock_qty}</span>
-              <button onclick="adjustStock(${p.id}, ${p.stock_qty + 1})">+</button>
+          <div class="admin-order-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="font-size:1.1rem;color:var(--primary);">${o.order_code} — ${o.customer_name}</strong>
+              <span class="status-badge ${badgeCls}">${status}</span>
             </div>
-          </td>
-        </tr>
-      `).join('');
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:4px;">
+              <strong>Phone:</strong> ${phone ? `<a href="tel:${phone}" style="color:var(--primary);">${phone}</a>` : "N/A"}
+            </p>
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;">
+              <strong>Address/Class:</strong> ${o.address || o.contact || "N/A"}
+            </p>
+            <ul style="font-size:0.86rem;padding-left:18px;margin-bottom:10px;">${itemsHtml}</ul>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:1.05rem;color:var(--primary);">Total: ₹${o.total_amount} ${o.use_voucher ? "(Voucher)" : ""}</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm" onclick="updateStatus(${o.id}, 'Completed')">Mark Done</button>
+                <button class="btn btn-sm btn-outline" onclick="updateStatus(${o.id}, 'Pending')">Pending</button>
+                <button class="btn btn-sm btn-danger" onclick="updateStatus(${o.id}, 'Cancelled')">Cancel</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    async function setStatus(id, status) {
-      await sb.from('orders').update({ status }).eq('id', id);
-      loadDashboard();
+    async function updateStatus(orderId, newStatus) {
+      await sb.from("orders").update({ status: newStatus }).eq("id", orderId);
+      const target = allOrders.find(o => o.id === orderId);
+      if (target) target.status = newStatus;
+      renderOrders();
+      renderKPIs(Object.values(orderItemsMap).flat());
     }
 
-    async function adjustStock(id, newQty) {
-      await sb.from('products').update({ stock_qty: newQty }).eq('id', id);
-      loadDashboard();
+    function renderStock() {
+      const container = document.getElementById("stock-list");
+      container.innerHTML = window.folioCatalog.getAll().map(p => `
+        <div class="admin-order-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <strong style="color:var(--primary);">${p.name}</strong><br />
+            <small style="color:var(--muted);">${p.sku} • ₹${p.price}</small>
+          </div>
+          <div class="qty-stepper" style="width:120px;">
+            <button onclick="adjustStock(${p.id}, -1)">&minus;</button>
+            <span id="stk-${p.id}">${p.stockQty}</span>
+            <button onclick="adjustStock(${p.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function adjustStock(id, delta) {
+      const p = window.folioCatalog.getById(id);
+      if (!p) return;
+      p.adjustStock(delta);
+      document.getElementById("stk-" + id).textContent = p.stockQty;
+      try { await p.syncStockToSupabase(sb); } catch (e) { console.error(e); }
     }
 
     function exportCSV() {
-      const rows = [['Order Code', 'Buyer', 'Contact', 'Voucher', 'Total', 'Status', 'Items']];
-      allOrders.forEach(o => {
-        const items = (o.order_items || []).map(i => `${i.qty}x ${i.product_name}`).join('; ');
-        rows.push([o.order_code, o.customer_name, o.contact, o.use_voucher ? 'Yes' : 'No', o.total_amount, o.status, items]);
-      });
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = 'folio-craft-orders.csv';
+      const header = ["Order Code", "Name", "Phone", "Address", "Total", "Voucher", "Status"];
+      const rows = allOrders.map(o => [
+        o.order_code,
+        `"${(o.customer_name || "").replace(/"/g, '""')}"`,
+        `"${(o.phone || o.contact || "").replace(/"/g, '""')}"`,
+        `"${(o.address || "").replace(/"/g, '""')}"`,
+        o.total_amount,
+        o.use_voucher ? "Yes" : "No",
+        o.status || "Pending"
+      ].join(","));
+      const csv = [header.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "folio-craft-orders.csv";
       a.click();
     }
 

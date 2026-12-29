@@ -131,7 +131,7 @@ const DEFAULT_SKU_SEED = [
     stockQty: 25,
     category: "Stationery",
     folderPath: "assets/products/seed-bookmark/",
-    images: ["2026-09-13_23-56.png"]
+    images: []
   }),
   new Product({
     id: 2,

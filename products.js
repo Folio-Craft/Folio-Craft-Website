@@ -61,7 +61,7 @@ class Product {
   }
 
   get primaryImage() {
-    return this.imagePaths[0] || "assets/web_logo.svg";
+    return this.imagePaths[0] || "assets/web_logo.png";
   }
 
   // Dedicated product page URL

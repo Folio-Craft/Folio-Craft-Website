@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — Folio Craft</title>
+  <link rel="icon" type="image/png" href="assets/web_logo.png" />
+  <link rel="stylesheet" href="style.css?v=9" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js?v=9"></script>
+  <script src="products.js?v=9"></script>
+  <script src="nav.js?v=9"></script>
+</head>
+<body class="shop-body">
+  <header class="top-nav">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/web_logo.png" alt="Folio Craft Logo" />
+      <span>Folio Craft</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="showcase.html">Showcase</a>
+    </nav>
+  </header>
+
+  <main class="product-page-wrap" style="max-width:860px;">
+    <div class="breadcrumb">
+      <a href="shop.html">&larr; Back to Shop</a> / <span>Checkout</span>
+    </div>
+
+    <!-- Empty Cart State -->
+    <div id="empty-state" class="info-card" style="display:none;text-align:center;padding:36px 20px;">
+      <h2 style="color:var(--primary);margin-bottom:8px;">Your cart is empty</h2>
+      <p style="margin-bottom:18px;">Add an item from the shop to continue.</p>
+      <a href="shop.html" class="btn">Browse Shop</a>
+    </div>
+
+    <!-- Checkout Form View -->
+    <div id="checkout-view" class="product-detail-layout" style="display:none;">
+      <h1 class="detail-title" style="margin-bottom:16px;">Checkout</h1>
+
+      <div class="product-top-grid">
+        <!-- Left: Order Items Summary -->
+        <div>
+          <h3 style="color:var(--primary);margin-bottom:10px;">Your Items</h3>
+          <div id="checkout-items"></div>
+          <div class="totals-box" style="margin-top:14px;">
+            <div class="totals-row final"><span>Total</span><span id="checkout-total">₹0</span></div>
+          </div>
+        </div>
+
+        <!-- Right: Buyer Details -->
+        <div>
+          <h3 style="color:var(--primary);margin-bottom:10px;">Delivery Details</h3>
+          <div class="form-group">
+            <label for="cust-name">Full Name *</label>
+            <input type="text" id="cust-name" placeholder="e.g. Rohan Verma" />
+          </div>
+          <div class="form-group">
+            <label for="cust-phone">Phone Number *</label>
+            <input type="tel" id="cust-phone" placeholder="e.g. 98XXXXXX10" />
+          </div>
+          <div class="form-group">
+            <label for="cust-address">Address / Class &amp; Section *</label>
+            <textarea id="cust-address" rows="3" placeholder="Full delivery address, or Class & Section"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="cust-payment">Mode of Payment</label>
+            <select id="cust-payment" disabled>
+              <option value="TBD">To be enabled later</option>
+            </select>
+          </div>
+          <button id="submit-btn" class="btn btn-block" onclick="placeOrder()">Place Order</button>
+          <p id="order-err" style="color:var(--danger);font-size:0.84rem;margin-top:10px;font-weight:700;"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Screen -->
+    <div id="success-view" class="info-card" style="display:none;text-align:center;padding:36px 20px;">
+      <p style="font-size:0.8rem;font-weight:800;color:var(--primary);text-transform:uppercase;">Order Placed</p>
+      <h2 style="color:var(--primary);margin-top:6px;">Thank you for your order!</h2>
+      <div id="receipt-code" class="order-code-badge">FC-000</div>
+      <p id="receipt-summary" style="color:var(--muted);margin-bottom:20px;"></p>
+      <a href="shop.html" class="btn">Back to Shop</a>
+    </div>
+  </main>
+
+  <footer>
+    Folio Craft • Zero-Chemical Recycled Paper Utility • Delhi, India
+    <a href="admin.html" class="subtle-portal">Team Portal</a>
+  </footer>
+
+  <script>
+    const sb = (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+      : null;
+
+    const CUSTOM_SPECS_KEY = "folio_craft_custom_specs_v1";
+
+    function getCustomSpecs() {
+      try { return JSON.parse(localStorage.getItem(CUSTOM_SPECS_KEY) || "{}"); } catch { return {}; }
+    }
+
+    function updateQty(id, delta) {
+      window.folioCart.update(id, delta);
+      renderCheckout();
+    }
+
+    function renderCheckout() {
+      const cart = window.folioCart.getAll();
+      const customSpecs = getCustomSpecs();
+      const ids = Object.keys(cart);
+
+      if (ids.length === 0) {
+        document.getElementById("checkout-view").style.display = "none";
+        document.getElementById("empty-state").style.display = "block";
+        return;
+      }
+
+      document.getElementById("empty-state").style.display = "none";
+      document.getElementById("checkout-view").style.display = "block";
+
+      let total = 0;
+      document.getElementById("checkout-items").innerHTML = ids.map(id => {
+        const qty = cart[id];
+        if (String(id).startsWith("custom-")) {
+          const spec = customSpecs[id];
+          if (!spec) return "";
+          const unit = Number(spec.price) || 0;
+          total += unit * qty;
+          return `
+            <div class="drawer-item">
+              <div>
+                <strong style="color:var(--primary);">Custom Item (${spec.length}×${spec.width} cm, ${spec.thickness} mm)</strong><br />
+                <small style="color:var(--muted);">Ref: ${spec.refName || "No file"} • ₹${unit} × ${qty}</small>
+              </div>
+              <div class="qty-stepper" style="width:100px;">
+                <button onclick="updateQty('${id}', -1)">&minus;</button>
+                <span>${qty}</span>
+                <button onclick="updateQty('${id}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        }
+        const p = window.folioCatalog.getById(id);
+        if (!p) return "";
+        total += p.price * qty;
+        return `
+          <div class="drawer-item">
+            <div>
+              <strong style="color:var(--primary);">${p.name}</strong><br />
+              <small style="color:var(--muted);">₹${p.price} × ${qty}</small>
+            </div>
+            <div class="qty-stepper" style="width:100px;">
+              <button onclick="updateQty(${p.id}, -1)">&minus;</button>
+              <span>${qty}</span>
+              <button onclick="updateQty(${p.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("checkout-total").textContent = "₹" + total;
+    }
+
+    async function placeOrder() {
+      const name = document.getElementById("cust-name").value.trim();
+      const phone = document.getElementById("cust-phone").value.trim();
+      const address = document.getElementById("cust-address").value.trim();
+      const errEl = document.getElementById("order-err");
+      const btn = document.getElementById("submit-btn");
+
+      if (!name || !phone || !address) {
+        errEl.textContent = "Please enter your name, phone number, and address.";
+        return;
+      }
+      if (!sb) {
+        errEl.textContent = "Database not configured.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Placing Order...";
+      errEl.textContent = "";
+
+      const cart = window.folioCart.getAll();
+      const customSpecs = getCustomSpecs();
+      let total = 0;
+      const itemsSummary = [];
+
+      Object.keys(cart).forEach(id => {
+        const qty = cart[id];
+        if (String(id).startsWith("custom-")) {
+          const spec = customSpecs[id];
+          if (!spec) return;
+          const unit = Number(spec.price) || 0;
+          total += unit * qty;
+          itemsSummary.push(`${qty}x Custom Item (${spec.length}x${spec.width}cm, ${spec.thickness}mm, ref:${spec.refName || "none"}) @ ₹${unit}`);
+          return;
+        }
+        const p = window.folioCatalog.getById(id);
+        if (!p) return;
+        total += p.price * qty;
+        itemsSummary.push(`${qty}x ${p.name} @ ₹${p.price}`);
+      });
+
+      const orderCode = "FC-" + Math.floor(100 + Math.random() * 900);
+
+      // IMPORTANT: No .select() here so anon only needs INSERT permission (fixes the RLS error)
+      const { error } = await sb.from("orders").insert({
+        order_code: orderCode,
+        customer_name: name,
+        phone: phone,
+        address: `${address} | Items: ${itemsSummary.join(", ")}`,
+        contact: `${phone} | ${address}`,
+        payment_mode: "TBD",
+        status: "Pending",
+        use_voucher: false,
+        total_amount: total
+      });
+
+      if (error) {
+        errEl.textContent = "Could not place order: " + error.message;
+        btn.disabled = false;
+        btn.textContent = "Place Order";
+        return;
+      }
+
+      window.folioCart.clear();
+      localStorage.removeItem(CUSTOM_SPECS_KEY);
+      document.getElementById("checkout-view").style.display = "none";
+      document.getElementById("receipt-code").textContent = orderCode;
+      document.getElementById("receipt-summary").textContent = `Save this order code. Total: ₹${total}.`;
+      document.getElementById("success-view").style.display = "block";
+    }
+
+    renderCheckout();
+    window.folioCatalog.onChange(() => renderCheckout());
+    if (sb) window.folioCatalog.loadFromSupabase(sb);
+  </script>
+</body>
+</html>

@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shop Pre-Orders — Folio Craft</title>
+  <title>Shop — Folio Craft</title>
   <link rel="icon" type="image/png" href="assets/web_logo.png" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=9" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=8"></script>
-  <script src="products.js?v=8"></script>
-  <script src="nav.js?v=8"></script>
+  <script src="config.js?v=9"></script>
+  <script src="products.js?v=9"></script>
+  <script src="nav.js?v=9"></script>
 </head>
 <body class="shop-body">
   <header class="top-nav">
@@ -46,72 +46,20 @@
   </div>
 
   <main class="shop-container">
-    <div class="voucher-strip">
-      <span><strong>All items are Pre-Orders.</strong> Bring 1 kg old notebooks for <strong>20% off</strong> at pickup.</span>
-      <span id="results-count" style="font-size:0.8rem;opacity:0.9;">Loading...</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="color:var(--primary);font-size:1.25rem;">All Products</h2>
+      <span id="results-count" style="font-size:0.84rem;color:var(--muted);">Loading...</span>
     </div>
+
     <div class="shop-grid" id="shop-grid"></div>
   </main>
 
-  <div id="cart-bar" class="cart-bar" onclick="openDrawer()">
+  <div id="cart-bar" class="cart-bar" onclick="window.location.href='checkout.html'">
     <div class="cart-bar-left">
       <span class="cart-count" id="bar-count">0</span>
       <span id="bar-total">₹0</span>
     </div>
-    <span style="font-size:0.88rem;font-weight:700;color:var(--accent-blue-soft);">Review Pre-Order &rarr;</span>
-  </div>
-
-  <div id="overlay" class="overlay" onclick="closeAllOverlays()"></div>
-
-  <aside id="cart-drawer" class="drawer" aria-label="Pre-order cart">
-    <div class="drawer-head">
-      <h3>Your Pre-Order</h3>
-      <button class="icon-close" onclick="closeAllOverlays()">&times;</button>
-    </div>
-    <div class="drawer-body">
-      <div id="drawer-items"></div>
-      <label class="checkbox-card">
-        <input type="checkbox" id="voucher-toggle" onchange="renderCart()" style="margin-top:2px;" />
-        <span><strong>Apply 20% Notebook Voucher</strong><br />I will hand in 1 kg old notebooks at pickup.</span>
-      </label>
-      <div class="totals-box">
-        <div class="totals-row"><span>Subtotal</span><span id="sub-total">₹0</span></div>
-        <div class="totals-row" id="discount-row" style="display:none;color:var(--primary);font-weight:700;">
-          <span>Voucher (-20%)</span><span id="discount-amt">-₹0</span>
-        </div>
-        <div class="totals-row final"><span>Estimated Total</span><span id="final-total">₹0</span></div>
-      </div>
-
-      <div class="form-group">
-        <label for="cust-name">Full Name *</label>
-        <input type="text" id="cust-name" placeholder="e.g. Rohan Verma" />
-      </div>
-      <div class="form-group">
-        <label for="cust-phone">Phone Number *</label>
-        <input type="tel" id="cust-phone" placeholder="e.g. 98XXXXXX10" />
-      </div>
-      <div class="form-group">
-        <label for="cust-address">Address / Class &amp; Section *</label>
-        <textarea id="cust-address" rows="2" placeholder="Delivery address, or Class & Section for school pickup"></textarea>
-      </div>
-      <div class="form-group">
-        <label for="cust-payment">Mode of Payment</label>
-        <select id="cust-payment" disabled>
-          <option value="TBD">To be enabled later (Pay at Pickup / Cash / UPI)</option>
-        </select>
-      </div>
-
-      <button id="submit-btn" class="btn btn-block" onclick="placeOrder()">Place Pre-Order</button>
-      <p id="order-err" style="color:var(--danger);font-size:0.82rem;margin-top:8px;font-weight:700;"></p>
-    </div>
-  </aside>
-
-  <div id="receipt-modal" class="modal">
-    <p style="font-size:0.78rem;font-weight:800;color:var(--primary);text-transform:uppercase;">Pre-Order Received</p>
-    <h3 style="margin-top:4px;">Reserved at Folio Craft</h3>
-    <div id="receipt-code" class="order-code-badge">FC-000</div>
-    <p id="receipt-summary" style="font-size:0.88rem;color:var(--muted);margin-bottom:16px;"></p>
-    <button class="btn btn-block" onclick="closeAllOverlays()">Done</button>
+    <span style="font-size:0.88rem;font-weight:700;color:var(--accent-blue-soft);">Checkout &rarr;</span>
   </div>
 
   <footer>
@@ -130,12 +78,14 @@
     function getCustomSpecs() {
       try { return JSON.parse(localStorage.getItem(CUSTOM_SPECS_KEY) || "{}"); } catch { return {}; }
     }
+
     function setCategory(cat, btn) {
       selectedCategory = cat;
       document.querySelectorAll("#category-pills .pill-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       applyFilters();
     }
+
     function applyFilters() {
       const query = document.getElementById("search-input").value.trim().toLowerCase();
       const sortMode = document.getElementById("sort-select").value;
@@ -148,8 +98,8 @@
       if (sortMode === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
 
       const showCustomCard = (selectedCategory === "All" || selectedCategory === "Custom") &&
-        (!query || "custom item reference size thickness pre-order".includes(query));
-      document.getElementById("results-count").textContent = `${list.length + (showCustomCard ? 1 : 0)} pre-orders`;
+        (!query || "custom item reference size thickness".includes(query));
+      document.getElementById("results-count").textContent = `${list.length + (showCustomCard ? 1 : 0)} items`;
       renderShopGrid(list, showCustomCard);
     }
 
@@ -164,7 +114,6 @@
               <div class="gallery-img-wrap">
                 <img src="${p.primaryImage}" alt="${p.name}" class="${isFallback ? 'is-fallback' : ''}" />
                 <span class="gallery-cat-badge">${p.category}</span>
-                <span class="stock-pill stock-in-stock">Pre-Order</span>
                 <span class="gallery-sheets-tag">~${p.sheetsNeeded} sheets</span>
               </div>
               <div class="gallery-body">
@@ -176,14 +125,16 @@
                 </div>
               </div>
             </a>
-            <div class="gallery-action">
+            <div class="gallery-action" style="display:flex;flex-direction:column;gap:6px;">
               ${qty === 0
-                ? `<button class="btn btn-block btn-sm" onclick="updateCart(${p.id}, 1)">Pre-Order</button>`
+                ? `<button class="btn btn-block btn-sm" onclick="buyNow(${p.id})">Buy Now</button>
+                   <button class="btn btn-outline btn-block btn-sm" onclick="updateCart(${p.id}, 1)">Add to Cart</button>`
                 : `<div class="qty-stepper">
                     <button onclick="updateCart(${p.id}, -1)">&minus;</button>
                     <span>${qty}</span>
                     <button onclick="updateCart(${p.id}, 1)">+</button>
-                   </div>`
+                   </div>
+                   <button class="btn btn-block btn-sm" onclick="window.location.href='checkout.html'">Go to Checkout</button>`
               }
             </div>
           </article>
@@ -196,12 +147,11 @@
             <div class="gallery-img-wrap" style="background:linear-gradient(145deg, var(--accent-blue-soft) 0%, var(--surface) 100%);">
               <img src="assets/web_logo.png" alt="Custom Item" class="is-fallback" />
               <span class="gallery-cat-badge">Custom</span>
-              <span class="stock-pill stock-in-stock">Pre-Order</span>
             </div>
             <div class="gallery-body">
               <span class="gallery-sku">FC-CUST-00</span>
               <h3 class="gallery-title">Custom Item</h3>
-              <p class="gallery-desc">Upload a reference image, enter size &amp; thickness, and get an estimated pre-order price.</p>
+              <p class="gallery-desc">Upload a reference image, enter size &amp; thickness, and get an estimated price.</p>
               <div class="gallery-price-row"><span class="gallery-price">From ₹40</span></div>
             </div>
           </a>
@@ -219,160 +169,42 @@
     function updateCart(id, delta) {
       window.folioCart.update(id, delta);
       applyFilters();
-      renderCart();
+      renderBar();
     }
 
-    function renderCart() {
+    function buyNow(id) {
+      window.folioCart.clear();
+      localStorage.removeItem(CUSTOM_SPECS_KEY);
+      window.folioCart.update(id, 1);
+      window.location.href = "checkout.html";
+    }
+
+    function renderBar() {
       const cart = window.folioCart.getAll();
       const customSpecs = getCustomSpecs();
       const ids = Object.keys(cart);
       const bar = document.getElementById("cart-bar");
-      if (ids.length === 0) {
-        bar.classList.remove("visible");
-        if (document.getElementById("cart-drawer").classList.contains("open")) closeAllOverlays();
-        return;
-      }
+      if (ids.length === 0) { bar.classList.remove("visible"); return; }
 
-      const useVoucher = document.getElementById("voucher-toggle").checked;
-      let totalQty = 0, rawSub = 0, finalTotal = 0;
-
-      document.getElementById("drawer-items").innerHTML = ids.map(id => {
+      let totalQty = 0, totalAmt = 0;
+      ids.forEach(id => {
         const qty = cart[id];
         if (String(id).startsWith("custom-")) {
           const spec = customSpecs[id];
-          if (!spec) return "";
-          const basePrice = Number(spec.price) || 0;
-          const unit = useVoucher ? Math.round(basePrice * 0.8) : basePrice;
-          totalQty += qty; rawSub += basePrice * qty; finalTotal += unit * qty;
-          return `
-            <div class="drawer-item">
-              <div>
-                <strong style="color:var(--primary);">Custom Item (${spec.length}×${spec.width} cm, ${spec.thickness} mm)</strong><br />
-                <small style="color:var(--muted);">Ref: ${spec.refName || "No file"} • ₹${unit} × ${qty}</small>
-              </div>
-              <div class="qty-stepper" style="width:100px;">
-                <button onclick="updateCart('${id}', -1)">&minus;</button>
-                <span>${qty}</span>
-                <button onclick="updateCart('${id}', 1)">+</button>
-              </div>
-            </div>
-          `;
+          if (spec) { totalQty += qty; totalAmt += Number(spec.price) * qty; }
+          return;
         }
         const p = window.folioCatalog.getById(id);
-        if (!p) return "";
-        const unit = p.getEffectivePrice(useVoucher);
-        totalQty += qty; rawSub += p.price * qty; finalTotal += unit * qty;
-        return `
-          <div class="drawer-item">
-            <div><strong style="color:var(--primary);">${p.name}</strong><br /><small style="color:var(--muted);">₹${unit} × ${qty}</small></div>
-            <div class="qty-stepper" style="width:100px;">
-              <button onclick="updateCart(${p.id}, -1)">&minus;</button>
-              <span>${qty}</span>
-              <button onclick="updateCart(${p.id}, 1)">+</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("bar-count").textContent = totalQty;
-      document.getElementById("bar-total").textContent = "₹" + finalTotal;
-      bar.classList.add("visible");
-      document.getElementById("sub-total").textContent = "₹" + rawSub;
-      const discount = rawSub - finalTotal;
-      document.getElementById("discount-row").style.display = discount > 0 ? "flex" : "none";
-      document.getElementById("discount-amt").textContent = "-₹" + discount;
-      document.getElementById("final-total").textContent = "₹" + finalTotal;
-    }
-
-    function openDrawer() {
-      document.getElementById("receipt-modal").classList.remove("open");
-      document.getElementById("overlay").classList.add("open");
-      document.getElementById("cart-drawer").classList.add("open");
-    }
-    function closeAllOverlays() {
-      document.getElementById("overlay").classList.remove("open");
-      document.getElementById("cart-drawer").classList.remove("open");
-      document.getElementById("receipt-modal").classList.remove("open");
-    }
-
-    async function placeOrder() {
-      const name = document.getElementById("cust-name").value.trim();
-      const phone = document.getElementById("cust-phone").value.trim();
-      const address = document.getElementById("cust-address").value.trim();
-      const errEl = document.getElementById("order-err");
-      const btn = document.getElementById("submit-btn");
-
-      if (!name || !phone || !address) {
-        errEl.textContent = "Please enter your name, phone number, and address.";
-        return;
-      }
-      if (!sb) { errEl.textContent = "Database not configured."; return; }
-
-      btn.disabled = true; btn.textContent = "Placing Pre-Order..."; errEl.textContent = "";
-      const cart = window.folioCart.getAll();
-      const customSpecs = getCustomSpecs();
-      const useVoucher = document.getElementById("voucher-toggle").checked;
-      let total = 0;
-
-      const items = Object.keys(cart).map(id => {
-        const qty = cart[id];
-        if (String(id).startsWith("custom-")) {
-          const spec = customSpecs[id];
-          const unit = useVoucher ? Math.round(spec.price * 0.8) : spec.price;
-          total += unit * qty;
-          return {
-            product_id: null,
-            product_name: `Custom Pre-Order (${spec.length}x${spec.width}cm, ${spec.thickness}mm, ref:${spec.refName || "none"})`,
-            qty: Number(qty),
-            unit_price: unit,
-            unit_cost: Math.round(spec.price * 0.25),
-            sheets_per_unit: Math.max(4, Math.round((spec.length * spec.width * spec.thickness) / 50))
-          };
-        }
-        const p = window.folioCatalog.getById(id);
-        total += p.getEffectivePrice(useVoucher) * qty;
-        return p.toOrderItem(qty, useVoucher);
+        if (p) { totalQty += qty; totalAmt += p.price * qty; }
       });
 
-      const orderCode = "FC-" + Math.floor(100 + Math.random() * 900);
-      const { data: order, error } = await sb.from("orders")
-        .insert({
-          order_code: orderCode,
-          customer_name: name,
-          phone: phone,
-          address: address,
-          contact: `${phone} | ${address}`,
-          payment_mode: "TBD",
-          status: "Pending",
-          use_voucher: useVoucher,
-          total_amount: total
-        })
-        .select().single();
-
-      if (error) {
-        errEl.textContent = "Order failed: " + error.message;
-        btn.disabled = false; btn.textContent = "Place Pre-Order";
-        return;
-      }
-
-      await sb.from("order_items").insert(items.map(i => ({ ...i, order_id: order.id })));
-
-      window.folioCart.clear();
-      localStorage.removeItem(CUSTOM_SPECS_KEY);
-      applyFilters(); renderCart();
-      document.getElementById("cust-name").value = "";
-      document.getElementById("cust-phone").value = "";
-      document.getElementById("cust-address").value = "";
-      btn.disabled = false; btn.textContent = "Place Pre-Order";
-      document.getElementById("cart-drawer").classList.remove("open");
-      document.getElementById("receipt-code").textContent = orderCode;
-      document.getElementById("receipt-summary").textContent = `Pre-order saved! Show this code at pickup. Estimated total: ₹${total}.`;
-      document.getElementById("overlay").classList.add("open");
-      document.getElementById("receipt-modal").classList.add("open");
+      document.getElementById("bar-count").textContent = totalQty;
+      document.getElementById("bar-total").textContent = "₹" + totalAmt;
+      bar.classList.add("visible");
     }
 
-    applyFilters(); renderCart();
-    window.folioCatalog.onChange(() => { applyFilters(); renderCart(); });
+    applyFilters(); renderBar();
+    window.folioCatalog.onChange(() => { applyFilters(); renderBar(); });
     if (sb) window.folioCatalog.loadFromSupabase(sb);
   </script>
 </body>

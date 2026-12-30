@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Cart — Folio Craft</title>
+  <link rel="icon" type="image/png" href="assets/web_logo.png" />
+  <link rel="stylesheet" href="style.css?v=13" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js?v=13"></script>
+  <script src="products.js?v=13"></script>
+  <script src="nav.js?v=13"></script>
+</head>
+<body class="shop-body">
+  <header class="top-nav">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/web_logo.png" alt="Folio Craft Logo" />
+      <span>Folio Craft</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="showcase.html">Showcase</a>
+    </nav>
+  </header>
+
+  <main class="product-page-wrap" style="max-width:960px;">
+    <div class="breadcrumb">
+      <a href="shop.html">&larr; Continue Shopping</a> / <span>Shopping Cart</span>
+    </div>
+
+    <div id="empty-cart" class="info-card" style="display:none;text-align:center;padding:40px 20px;">
+      <h2 style="color:var(--primary);margin-bottom:8px;">Your Folio Craft Cart is empty</h2>
+      <p style="color:var(--muted);margin-bottom:18px;">Add handcrafted desk &amp; garden items or configure a custom piece.</p>
+      <a href="shop.html" class="btn">Browse Shop</a>
+    </div>
+
+    <div id="cart-layout" style="display:none;gap:20px;align-items:start;">
+      <!-- Left: Cart Items List -->
+      <div style="flex:1;min-width:0;">
+        <div class="info-card" style="padding:16px 20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--primary);cursor:pointer;">
+              <input type="checkbox" id="select-all-cb" onchange="toggleSelectAll(this.checked)" style="width:18px;height:18px;accent-color:var(--primary);" />
+              <span>Select All Items (<span id="total-items-count">0</span>)</span>
+            </label>
+            <button type="button" onclick="clearCart()" style="background:none;border:none;color:var(--danger);font-weight:700;font-size:0.84rem;cursor:pointer;">Clear Cart</button>
+          </div>
+
+          <div id="cart-items-list"></div>
+        </div>
+      </div>
+
+      <!-- Right: Order Summary Box (Sticky on desktop) -->
+      <aside class="info-card" style="width:100%;max-width:320px;padding:20px;position:sticky;top:84px;">
+        <h3 style="color:var(--primary);margin-bottom:12px;">Order Summary</h3>
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;color:var(--muted);margin-bottom:8px;">
+          <span>Selected items (<span id="selected-qty">0</span>)</span>
+          <strong id="selected-subtotal" style="color:var(--primary);">₹0</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.84rem;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:12px;">
+          <span>Coupons</span>
+          <span>Apply at checkout</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:1.15rem;font-weight:800;color:var(--primary);margin-bottom:16px;">
+          <span>Subtotal</span>
+          <span id="selected-total">₹0</span>
+        </div>
+        <button id="checkout-btn" class="btn btn-block" onclick="proceedToCheckout()">Proceed to Checkout</button>
+        <p id="cart-err" style="color:var(--danger);font-size:0.8rem;margin-top:8px;font-weight:700;text-align:center;"></p>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    Folio Craft • Zero-Chemical Recycled Paper Utility • Delhi, India
+    <a href="admin.html" class="subtle-portal">Team Portal</a>
+  </footer>
+
+  <script>
+    const sb = (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+      : null;
+
+    const CUSTOM_SPECS_KEY = "folio_craft_custom_specs_v1";
+    const SELECTED_KEY = "folio_craft_selected_cart_v1";
+
+    function getCustomSpecs() {
+      try { return JSON.parse(localStorage.getItem(CUSTOM_SPECS_KEY) || "{}"); } catch { return {}; }
+    }
+    function getSelectedMap() {
+      try { return JSON.parse(localStorage.getItem(SELECTED_KEY) || "null"); } catch { return null; }
+    }
+    function saveSelectedMap(map) {
+      localStorage.setItem(SELECTED_KEY, JSON.stringify(map));
+    }
+
+    function applyResponsiveLayout() {
+      const layout = document.getElementById("cart-layout");
+      if (layout.style.display === "none") return;
+      if (window.innerWidth >= 780) {
+        layout.style.display = "flex";
+        layout.style.flexDirection = "row";
+      } else {
+        layout.style.display = "flex";
+        layout.style.flexDirection = "column";
+      }
+    }
+
+    function renderCart() {
+      const cart = window.folioCart.getAll();
+      const customSpecs = getCustomSpecs();
+      const ids = Object.keys(cart);
+
+      if (ids.length === 0) {
+        document.getElementById("cart-layout").style.display = "none";
+        document.getElementById("empty-cart").style.display = "block";
+        return;
+      }
+
+      document.getElementById("empty-cart").style.display = "none";
+      document.getElementById("cart-layout").style.display = "flex";
+      applyResponsiveLayout();
+
+      let selectedMap = getSelectedMap();
+      if (!selectedMap) {
+        selectedMap = {};
+        ids.forEach(id => selectedMap[id] = true);
+      } else {
+        ids.forEach(id => { if (selectedMap[id] === undefined) selectedMap[id] = true; });
+      }
+      saveSelectedMap(selectedMap);
+
+      let totalLines = 0;
+      let checkedLines = 0;
+      let selectedQty = 0;
+      let selectedSubtotal = 0;
+
+      const html = ids.map(id => {
+        const qty = cart[id];
+        const isChecked = Boolean(selectedMap[id]);
+        totalLines++;
+        if (isChecked) checkedLines++;
+
+        if (String(id).startsWith("custom-")) {
+          const spec = customSpecs[id];
+          if (!spec) return "";
+          const unit = Number(spec.price) || 0;
+          if (isChecked) { selectedQty += qty; selectedSubtotal += unit * qty; }
+          return `
+            <div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);align-items:flex-start;">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleItem('${id}', this.checked)" style="width:18px;height:18px;margin-top:4px;accent-color:var(--primary);flex-shrink:0;" />
+              <img src="${spec.refData || 'assets/web_logo.png'}" alt="Custom item" style="width:78px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--border);flex-shrink:0;" />
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <strong style="color:var(--primary);font-size:1rem;">Custom Item (${spec.length}×${spec.width} cm, ${spec.thickness} mm)</strong>
+                  <strong style="color:var(--primary);font-size:1.05rem;">₹${unit * qty}</strong>
+                </div>
+                <p style="font-size:0.82rem;color:var(--muted);margin:3px 0 8px;">₹${unit} each • ${spec.notes ? spec.notes : "Ref: " + (spec.refName || "Image attached")}</p>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <div class="qty-stepper" style="width:105px;">
+                    <button onclick="updateQty('${id}', -1)">&minus;</button>
+                    <span>${qty}</span>
+                    <button onclick="updateQty('${id}', 1)">+</button>
+                  </div>
+                  <a href="checkout.html?buyCustom=${id}" style="font-size:0.82rem;font-weight:700;color:var(--primary);text-decoration:none;">Buy Now</a>
+                  <button type="button" onclick="removeItem('${id}')" style="background:none;border:none;color:var(--danger);font-size:0.82rem;font-weight:700;cursor:pointer;">Remove</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const p = window.folioCatalog.getById(id);
+        if (!p) return "";
+        if (isChecked) { selectedQty += qty; selectedSubtotal += p.price * qty; }
+        return `
+          <div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);align-items:flex-start;">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleItem('${id}', this.checked)" style="width:18px;height:18px;margin-top:4px;accent-color:var(--primary);flex-shrink:0;" />
+            <a href="${p.url}" style="flex-shrink:0;">
+              <img src="${p.primaryImage}" alt="${p.name}" style="width:78px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--border);" />
+            </a>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <a href="${p.url}" style="color:var(--primary);font-weight:700;font-size:1rem;text-decoration:none;">${p.name}</a>
+                <strong style="color:var(--primary);font-size:1.05rem;">₹${p.price * qty}</strong>
+              </div>
+              <p style="font-size:0.82rem;color:var(--muted);margin:3px 0 8px;">₹${p.price} each • ${p.category}</p>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div class="qty-stepper" style="width:105px;">
+                  <button onclick="updateQty(${p.id}, -1)">&minus;</button>
+                  <span>${qty}</span>
+                  <button onclick="updateQty(${p.id}, 1)">+</button>
+                </div>
+                <a href="checkout.html?buy=${p.id}" style="font-size:0.82rem;font-weight:700;color:var(--primary);text-decoration:none;">Buy Now</a>
+                <button type="button" onclick="removeItem('${p.id}')" style="background:none;border:none;color:var(--danger);font-size:0.82rem;font-weight:700;cursor:pointer;">Remove</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("cart-items-list").innerHTML = html;
+      document.getElementById("total-items-count").textContent = totalLines;
+      document.getElementById("select-all-cb").checked = totalLines > 0 && checkedLines === totalLines;
+      document.getElementById("selected-qty").textContent = selectedQty;
+      document.getElementById("selected-subtotal").textContent = "₹" + selectedSubtotal;
+      document.getElementById("selected-total").textContent = "₹" + selectedSubtotal;
+      document.getElementById("checkout-btn").disabled = selectedQty === 0;
+    }
+
+    function toggleItem(id, checked) {
+      const map = getSelectedMap() || {};
+      map[id] = checked;
+      saveSelectedMap(map);
+      renderCart();
+    }
+
+    function toggleSelectAll(checked) {
+      const cart = window.folioCart.getAll();
+      const map = {};
+      Object.keys(cart).forEach(id => map[id] = checked);
+      saveSelectedMap(map);
+      renderCart();
+    }
+
+    function updateQty(id, delta) {
+      window.folioCart.update(id, delta);
+      renderCart();
+    }
+
+    function removeItem(id) {
+      const cart = window.folioCart.getAll();
+      if (cart[id]) window.folioCart.update(id, -cart[id]);
+      const map = getSelectedMap() || {};
+      delete map[id];
+      saveSelectedMap(map);
+      renderCart();
+    }
+
+    function clearCart() {
+      window.folioCart.clear();
+      localStorage.removeItem(SELECTED_KEY);
+      renderCart();
+    }
+
+    function proceedToCheckout() {
+      const map = getSelectedMap() || {};
+      const cart = window.folioCart.getAll();
+      const hasChecked = Object.keys(cart).some(id => map[id]);
+      if (!hasChecked) {
+        document.getElementById("cart-err").textContent = "Select at least one item to checkout.";
+        return;
+      }
+      window.location.href = "checkout.html?selected=1";
+    }
+
+    window.addEventListener("resize", applyResponsiveLayout);
+    renderCart();
+    window.folioCatalog.onChange(() => renderCart());
+    if (sb) window.folioCatalog.loadFromSupabase(sb);
+  </script>
+</body>
+</html>

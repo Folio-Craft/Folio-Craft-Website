@@ -6,11 +6,11 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Team Portal — Folio Craft</title>
   <link rel="icon" type="image/png" href="assets/web_logo.png" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=8"></script>
-  <script src="products.js?v=8"></script>
-  <script src="nav.js?v=8"></script>
+  <script src="config.js?v=10"></script>
+  <script src="products.js?v=10"></script>
+  <script src="nav.js?v=10"></script>
 </head>
 <body class="shop-body">
   <header class="top-nav">
@@ -25,7 +25,6 @@
   </header>
 
   <main class="admin-wrap">
-    <!-- Login Gate -->
     <div id="login-view" class="info-card" style="max-width:420px;margin:40px auto;padding:26px;">
       <h2 style="color:var(--primary);margin-bottom:6px;">Team Sign In</h2>
       <p style="font-size:0.86rem;color:var(--muted);margin-bottom:18px;">Authorized Folio Craft team members only.</p>
@@ -41,7 +40,6 @@
       <p id="login-err" style="color:var(--danger);font-size:0.84rem;margin-top:10px;font-weight:700;"></p>
     </div>
 
-    <!-- Authenticated Dashboard -->
     <div id="dashboard-view" style="display:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
         <div>
@@ -54,19 +52,21 @@
         </div>
       </div>
 
-      <!-- KPI Cards -->
+      <p id="admin-msg" style="font-size:0.84rem;font-weight:700;margin-bottom:10px;color:var(--primary);"></p>
+
       <div class="kpi-grid">
         <div class="kpi-card"><div class="kpi-value" id="kpi-pending">0</div><div class="kpi-label">Pending Orders</div></div>
-        <div class="kpi-card"><div class="kpi-value" id="kpi-total-orders">0</div><div class="kpi-label">Total Orders</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-custom">0</div><div class="kpi-label">Custom Orders</div></div>
         <div class="kpi-card"><div class="kpi-value" id="kpi-revenue">₹0</div><div class="kpi-label">Total Value</div></div>
-        <div class="kpi-card"><div class="kpi-value" id="kpi-sheets">0</div><div class="kpi-label">Sheets Saved</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-coupons">0</div><div class="kpi-label">Active Coupons</div></div>
       </div>
 
-      <!-- Simple Mobile-Friendly Tabs -->
       <div class="admin-tabs">
         <button class="pill-btn active" onclick="switchTab('orders', this)">Orders</button>
-        <button class="pill-btn" onclick="switchTab('stock', this)">Stock Manager</button>
-        <button class="pill-btn" onclick="switchTab('export', this)">Export &amp; Summary</button>
+        <button class="pill-btn" onclick="switchTab('custom', this)">Custom Orders</button>
+        <button class="pill-btn" onclick="switchTab('coupons', this)">Coupons</button>
+        <button class="pill-btn" onclick="switchTab('stock', this)">Stock</button>
+        <button class="pill-btn" onclick="switchTab('export', this)">Export</button>
       </div>
 
       <!-- Tab 1: Orders -->
@@ -80,17 +80,36 @@
         <div id="orders-list"><p style="color:var(--muted);">Loading orders...</p></div>
       </section>
 
-      <!-- Tab 2: Stock Manager -->
+      <!-- Tab 2: Custom Orders (Image + Specs) -->
+      <section id="tab-custom" style="display:none;">
+        <div id="custom-orders-list"><p style="color:var(--muted);">Loading custom orders...</p></div>
+      </section>
+
+      <!-- Tab 3: Single-Use Coupon Manager -->
+      <section id="tab-coupons" style="display:none;">
+        <div class="info-card" style="margin-bottom:14px;">
+          <h3 style="margin-bottom:8px;">Generate New Single-Use Coupon</h3>
+          <p style="font-size:0.84rem;margin-bottom:10px;">Creates a unique code that works once at checkout and immediately becomes invalid after use.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="number" id="new-coupon-pct" value="20" min="5" max="100" style="width:90px;padding:8px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface-warm);" />
+            <span style="font-size:0.88rem;font-weight:700;">% off</span>
+            <button class="btn btn-sm" onclick="generateCoupon()">Generate Coupon</button>
+          </div>
+          <p id="coupon-gen-out" style="margin-top:10px;font-weight:800;color:var(--primary);"></p>
+        </div>
+        <div id="coupons-list"></div>
+      </section>
+
+      <!-- Tab 4: Stock Manager -->
       <section id="tab-stock" style="display:none;">
-        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">Tap + or &minus; to update live product stock counts. Changes save automatically.</p>
         <div id="stock-list"></div>
       </section>
 
-      <!-- Tab 3: Export -->
+      <!-- Tab 5: Export -->
       <section id="tab-export" style="display:none;">
         <div class="info-card">
-          <h3 style="margin-bottom:8px;">Backup Orders to Spreadsheet (CSV)</h3>
-          <p style="margin-bottom:14px;">Download all pre-orders as a CSV file you can open in Excel or Google Sheets.</p>
+          <h3 style="margin-bottom:8px;">Backup Orders to CSV</h3>
+          <p style="margin-bottom:14px;">Download all orders for Excel or Google Sheets.</p>
           <button class="btn" onclick="exportCSV()">Download Orders CSV</button>
         </div>
       </section>
@@ -103,8 +122,16 @@
       : null;
 
     let allOrders = [];
-    let orderItemsMap = {};
+    let allCustomOrders = [];
+    let allCoupons = [];
     let currentOrderFilter = "All";
+
+    function notify(text, isErr = false) {
+      const el = document.getElementById("admin-msg");
+      el.style.color = isErr ? "var(--danger)" : "var(--primary)";
+      el.textContent = text;
+      setTimeout(() => { el.textContent = ""; }, 4000);
+    }
 
     async function checkSession() {
       if (!sb) return;
@@ -136,7 +163,7 @@
     }
 
     function switchTab(tabName, btn) {
-      ["orders", "stock", "export"].forEach(t => {
+      ["orders", "custom", "coupons", "stock", "export"].forEach(t => {
         document.getElementById("tab-" + t).style.display = t === tabName ? "block" : "none";
       });
       document.querySelectorAll(".admin-tabs .pill-btn").forEach(b => b.classList.remove("active"));
@@ -151,31 +178,29 @@
     }
 
     async function loadDashboardData() {
-      const [{ data: orders }, { data: items }] = await Promise.all([
+      const [ordersRes, customRes, couponsRes] = await Promise.all([
         sb.from("orders").select("*").order("id", { ascending: false }),
-        sb.from("order_items").select("*")
+        sb.from("custom_orders").select("*").order("id", { ascending: false }),
+        sb.from("coupons").select("*").order("id", { ascending: false })
       ]);
-      allOrders = orders || [];
-      orderItemsMap = {};
-      (items || []).forEach(it => {
-        if (!orderItemsMap[it.order_id]) orderItemsMap[it.order_id] = [];
-        orderItemsMap[it.order_id].push(it);
-      });
+
+      allOrders = ordersRes.data || [];
+      allCustomOrders = customRes.data || [];
+      allCoupons = couponsRes.data || [];
 
       await window.folioCatalog.loadFromSupabase(sb);
-      renderKPIs(items || []);
+      renderKPIs();
       renderOrders();
+      renderCustomOrders();
+      renderCoupons();
       renderStock();
     }
 
-    function renderKPIs(items) {
-      const pending = allOrders.filter(o => (o.status || "Pending") === "Pending").length;
-      const revenue = allOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
-      const sheets = items.reduce((s, it) => s + (Number(it.sheets_per_unit || 0) * Number(it.qty || 0)), 0);
-      document.getElementById("kpi-pending").textContent = pending;
-      document.getElementById("kpi-total-orders").textContent = allOrders.length;
-      document.getElementById("kpi-revenue").textContent = "₹" + revenue;
-      document.getElementById("kpi-sheets").textContent = sheets;
+    function renderKPIs() {
+      document.getElementById("kpi-pending").textContent = allOrders.filter(o => (o.status || "Pending") === "Pending").length;
+      document.getElementById("kpi-custom").textContent = allCustomOrders.filter(c => (c.status || "Pending") === "Pending").length;
+      document.getElementById("kpi-revenue").textContent = "₹" + allOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      document.getElementById("kpi-coupons").textContent = allCoupons.filter(c => !c.is_used).length;
     }
 
     function renderOrders() {
@@ -185,12 +210,9 @@
         container.innerHTML = `<div class="info-card"><p>No orders found for "${currentOrderFilter}".</p></div>`;
         return;
       }
-
       container.innerHTML = list.map(o => {
         const status = o.status || "Pending";
         const badgeCls = status === "Completed" ? "status-done" : status === "Cancelled" ? "status-cancelled" : "status-pending";
-        const items = orderItemsMap[o.id] || [];
-        const itemsHtml = items.map(it => `<li>${it.qty}× ${it.product_name} (₹${it.unit_price})</li>`).join("");
         const phone = o.phone || (o.contact ? o.contact.split("|")[0].trim() : "");
         return `
           <div class="admin-order-card">
@@ -202,11 +224,10 @@
               <strong>Phone:</strong> ${phone ? `<a href="tel:${phone}" style="color:var(--primary);">${phone}</a>` : "N/A"}
             </p>
             <p style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;">
-              <strong>Address/Class:</strong> ${o.address || o.contact || "N/A"}
+              <strong>Details:</strong> ${o.address || o.contact || "N/A"}
             </p>
-            <ul style="font-size:0.86rem;padding-left:18px;margin-bottom:10px;">${itemsHtml}</ul>
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <strong style="font-size:1.05rem;color:var(--primary);">Total: ₹${o.total_amount} ${o.use_voucher ? "(Voucher)" : ""}</strong>
+              <strong style="font-size:1.05rem;color:var(--primary);">Total: ₹${o.total_amount} ${o.coupon_code ? `(${o.coupon_code})` : ""}</strong>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button class="btn btn-sm" onclick="updateStatus(${o.id}, 'Completed')">Mark Done</button>
                 <button class="btn btn-sm btn-outline" onclick="updateStatus(${o.id}, 'Pending')">Pending</button>
@@ -219,11 +240,79 @@
     }
 
     async function updateStatus(orderId, newStatus) {
-      await sb.from("orders").update({ status: newStatus }).eq("id", orderId);
+      const { error } = await sb.from("orders").update({ status: newStatus }).eq("id", orderId);
+      if (error) { notify("Error updating order: " + error.message, true); return; }
       const target = allOrders.find(o => o.id === orderId);
       if (target) target.status = newStatus;
       renderOrders();
-      renderKPIs(Object.values(orderItemsMap).flat());
+      renderKPIs();
+      notify(`Order marked as ${newStatus}.`);
+    }
+
+    function renderCustomOrders() {
+      const container = document.getElementById("custom-orders-list");
+      if (allCustomOrders.length === 0) {
+        container.innerHTML = `<div class="info-card"><p>No custom orders yet.</p></div>`;
+        return;
+      }
+      container.innerHTML = allCustomOrders.map(c => {
+        const status = c.status || "Pending";
+        const badgeCls = status === "Completed" ? "status-done" : status === "Cancelled" ? "status-cancelled" : "status-pending";
+        return `
+          <div class="admin-order-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="font-size:1.05rem;color:var(--primary);">${c.order_code || "CUSTOM"} — ${c.customer_name || "Buyer"}</strong>
+              <span class="status-badge ${badgeCls}">${status}</span>
+            </div>
+            ${c.ref_image_data ? `<img src="${c.ref_image_data}" alt="Reference" style="max-width:220px;max-height:180px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px;display:block;" />` : ""}
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:4px;"><strong>Size:</strong> ${c.length_cm} × ${c.width_cm} cm • <strong>Thickness:</strong> ${c.thickness_mm} mm</p>
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:4px;"><strong>Notes:</strong> ${c.notes || "None"}</p>
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;"><strong>Phone:</strong> ${c.phone || "N/A"} • <strong>Est. Price:</strong> ₹${c.estimated_price || 0}</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="updateCustomStatus(${c.id}, 'Completed')">Mark Done</button>
+              <button class="btn btn-sm btn-outline" onclick="updateCustomStatus(${c.id}, 'Pending')">Pending</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function updateCustomStatus(id, newStatus) {
+      const { error } = await sb.from("custom_orders").update({ status: newStatus }).eq("id", id);
+      if (error) { notify("Error: " + error.message, true); return; }
+      const target = allCustomOrders.find(c => c.id === id);
+      if (target) target.status = newStatus;
+      renderCustomOrders();
+      renderKPIs();
+      notify(`Custom order marked as ${newStatus}.`);
+    }
+
+    async function generateCoupon() {
+      const pct = Math.min(100, Math.max(5, Number(document.getElementById("new-coupon-pct").value) || 20));
+      const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const code = `FC-${rand}`;
+      const { error } = await sb.from("coupons").insert({ code, discount_percent: pct, is_used: false });
+      if (error) { notify("Error creating coupon: " + error.message, true); return; }
+      document.getElementById("coupon-gen-out").textContent = `Created: ${code} (${pct}% off)`;
+      loadDashboardData();
+    }
+
+    function renderCoupons() {
+      const container = document.getElementById("coupons-list");
+      if (allCoupons.length === 0) {
+        container.innerHTML = `<div class="info-card"><p>No coupons generated yet.</p></div>`;
+        return;
+      }
+      container.innerHTML = allCoupons.map(c => `
+        <div class="admin-order-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong style="color:var(--primary);font-size:1.05rem;">${c.code}</strong>
+            <span style="font-size:0.84rem;color:var(--muted);margin-left:8px;">${c.discount_percent}% off</span>
+            ${c.is_used && c.used_by_order ? `<br /><small style="color:var(--muted);">Used on ${c.used_by_order}</small>` : ""}
+          </div>
+          <span class="status-badge ${c.is_used ? 'status-cancelled' : 'status-done'}">${c.is_used ? "Used" : "Active"}</span>
+        </div>
+      `).join("");
     }
 
     function renderStock() {
@@ -248,18 +337,23 @@
       if (!p) return;
       p.adjustStock(delta);
       document.getElementById("stk-" + id).textContent = p.stockQty;
-      try { await p.syncStockToSupabase(sb); } catch (e) { console.error(e); }
+      try {
+        await p.syncStockToSupabase(sb);
+        notify(`Updated ${p.name} stock to ${p.stockQty}.`);
+      } catch (e) {
+        notify("Stock sync failed: " + e.message, true);
+      }
     }
 
     function exportCSV() {
-      const header = ["Order Code", "Name", "Phone", "Address", "Total", "Voucher", "Status"];
+      const header = ["Order Code", "Name", "Phone", "Address", "Total", "Coupon", "Status"];
       const rows = allOrders.map(o => [
         o.order_code,
         `"${(o.customer_name || "").replace(/"/g, '""')}"`,
         `"${(o.phone || o.contact || "").replace(/"/g, '""')}"`,
         `"${(o.address || "").replace(/"/g, '""')}"`,
         o.total_amount,
-        o.use_voucher ? "Yes" : "No",
+        o.coupon_code || "",
         o.status || "Pending"
       ].join(","));
       const csv = [header.join(","), ...rows].join("\n");

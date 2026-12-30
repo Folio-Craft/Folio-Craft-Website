@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Checkout — Folio Craft</title>
   <link rel="icon" type="image/png" href="assets/web_logo.png" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=9"></script>
-  <script src="products.js?v=9"></script>
-  <script src="nav.js?v=9"></script>
+  <script src="config.js?v=10"></script>
+  <script src="products.js?v=10"></script>
+  <script src="nav.js?v=10"></script>
 </head>
 <body class="shop-body">
   <header class="top-nav">
@@ -29,28 +29,39 @@
       <a href="shop.html">&larr; Back to Shop</a> / <span>Checkout</span>
     </div>
 
-    <!-- Empty Cart State -->
     <div id="empty-state" class="info-card" style="display:none;text-align:center;padding:36px 20px;">
-      <h2 style="color:var(--primary);margin-bottom:8px;">Your cart is empty</h2>
-      <p style="margin-bottom:18px;">Add an item from the shop to continue.</p>
+      <h2 style="color:var(--primary);margin-bottom:8px;">Nothing to checkout</h2>
+      <p style="margin-bottom:18px;">Add an item from the shop or use Buy Now.</p>
       <a href="shop.html" class="btn">Browse Shop</a>
     </div>
 
-    <!-- Checkout Form View -->
     <div id="checkout-view" class="product-detail-layout" style="display:none;">
       <h1 class="detail-title" style="margin-bottom:16px;">Checkout</h1>
 
       <div class="product-top-grid">
-        <!-- Left: Order Items Summary -->
         <div>
           <h3 style="color:var(--primary);margin-bottom:10px;">Your Items</h3>
           <div id="checkout-items"></div>
-          <div class="totals-box" style="margin-top:14px;">
+
+          <!-- Single-Use Coupon Box -->
+          <div class="form-group" style="margin-top:16px;">
+            <label for="coupon-input">Coupon Code (Optional)</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="coupon-input" placeholder="e.g. FC-AB12CD" style="text-transform:uppercase;" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="applyCoupon()" style="flex-shrink:0;">Apply</button>
+            </div>
+            <p id="coupon-msg" style="font-size:0.8rem;margin-top:4px;font-weight:700;"></p>
+          </div>
+
+          <div class="totals-box" style="margin-top:12px;">
+            <div class="totals-row"><span>Subtotal</span><span id="checkout-subtotal">₹0</span></div>
+            <div class="totals-row" id="coupon-row" style="display:none;color:var(--primary);font-weight:700;">
+              <span id="coupon-label">Coupon</span><span id="coupon-discount">-₹0</span>
+            </div>
             <div class="totals-row final"><span>Total</span><span id="checkout-total">₹0</span></div>
           </div>
         </div>
 
-        <!-- Right: Buyer Details -->
         <div>
           <h3 style="color:var(--primary);margin-bottom:10px;">Delivery Details</h3>
           <div class="form-group">
@@ -77,7 +88,6 @@
       </div>
     </div>
 
-    <!-- Confirmation Screen -->
     <div id="success-view" class="info-card" style="display:none;text-align:center;padding:36px 20px;">
       <p style="font-size:0.8rem;font-weight:800;color:var(--primary);text-transform:uppercase;">Order Placed</p>
       <h2 style="color:var(--primary);margin-top:6px;">Thank you for your order!</h2>
@@ -98,22 +108,51 @@
       : null;
 
     const CUSTOM_SPECS_KEY = "folio_craft_custom_specs_v1";
+    const params = new URLSearchParams(window.location.search);
+    const directBuyId = params.get("buy") ? Number(params.get("buy")) : null;
+
+    let directQty = 1;
+    let appliedCoupon = null; // { code, discountPercent }
 
     function getCustomSpecs() {
       try { return JSON.parse(localStorage.getItem(CUSTOM_SPECS_KEY) || "{}"); } catch { return {}; }
     }
 
     function updateQty(id, delta) {
-      window.folioCart.update(id, delta);
+      if (directBuyId) {
+        directQty = Math.max(1, directQty + delta);
+      } else {
+        window.folioCart.update(id, delta);
+      }
       renderCheckout();
     }
 
     function renderCheckout() {
-      const cart = window.folioCart.getAll();
       const customSpecs = getCustomSpecs();
-      const ids = Object.keys(cart);
+      let lines = [];
 
-      if (ids.length === 0) {
+      if (directBuyId) {
+        const p = window.folioCatalog.getById(directBuyId);
+        if (p) lines.push({ id: p.id, name: p.name, sub: `₹${p.price} × ${directQty}`, price: p.price, qty: directQty, isCustom: false });
+      } else {
+        const cart = window.folioCart.getAll();
+        Object.keys(cart).forEach(id => {
+          const qty = cart[id];
+          if (String(id).startsWith("custom-")) {
+            const spec = customSpecs[id];
+            if (spec) lines.push({
+              id, name: `Custom Item (${spec.length}×${spec.width} cm, ${spec.thickness} mm)`,
+              sub: `Ref: ${spec.refName || "No file"} • ₹${spec.price} × ${qty}`,
+              price: Number(spec.price) || 0, qty, isCustom: true, spec
+            });
+            return;
+          }
+          const p = window.folioCatalog.getById(id);
+          if (p) lines.push({ id: p.id, name: p.name, sub: `₹${p.price} × ${qty}`, price: p.price, qty, isCustom: false });
+        });
+      }
+
+      if (lines.length === 0) {
         document.getElementById("checkout-view").style.display = "none";
         document.getElementById("empty-state").style.display = "block";
         return;
@@ -122,47 +161,62 @@
       document.getElementById("empty-state").style.display = "none";
       document.getElementById("checkout-view").style.display = "block";
 
-      let total = 0;
-      document.getElementById("checkout-items").innerHTML = ids.map(id => {
-        const qty = cart[id];
-        if (String(id).startsWith("custom-")) {
-          const spec = customSpecs[id];
-          if (!spec) return "";
-          const unit = Number(spec.price) || 0;
-          total += unit * qty;
-          return `
-            <div class="drawer-item">
-              <div>
-                <strong style="color:var(--primary);">Custom Item (${spec.length}×${spec.width} cm, ${spec.thickness} mm)</strong><br />
-                <small style="color:var(--muted);">Ref: ${spec.refName || "No file"} • ₹${unit} × ${qty}</small>
-              </div>
-              <div class="qty-stepper" style="width:100px;">
-                <button onclick="updateQty('${id}', -1)">&minus;</button>
-                <span>${qty}</span>
-                <button onclick="updateQty('${id}', 1)">+</button>
-              </div>
-            </div>
-          `;
-        }
-        const p = window.folioCatalog.getById(id);
-        if (!p) return "";
-        total += p.price * qty;
+      let subtotal = 0;
+      document.getElementById("checkout-items").innerHTML = lines.map(l => {
+        subtotal += l.price * l.qty;
         return `
           <div class="drawer-item">
             <div>
-              <strong style="color:var(--primary);">${p.name}</strong><br />
-              <small style="color:var(--muted);">₹${p.price} × ${qty}</small>
+              <strong style="color:var(--primary);">${l.name}</strong><br />
+              <small style="color:var(--muted);">${l.sub}</small>
             </div>
             <div class="qty-stepper" style="width:100px;">
-              <button onclick="updateQty(${p.id}, -1)">&minus;</button>
-              <span>${qty}</span>
-              <button onclick="updateQty(${p.id}, 1)">+</button>
+              <button onclick="updateQty('${l.id}', -1)">&minus;</button>
+              <span>${l.qty}</span>
+              <button onclick="updateQty('${l.id}', 1)">+</button>
             </div>
           </div>
         `;
       }).join("");
 
-      document.getElementById("checkout-total").textContent = "₹" + total;
+      const discountAmt = appliedCoupon ? Math.round(subtotal * (appliedCoupon.discountPercent / 100)) : 0;
+      const finalTotal = Math.max(0, subtotal - discountAmt);
+
+      document.getElementById("checkout-subtotal").textContent = "₹" + subtotal;
+      document.getElementById("coupon-row").style.display = appliedCoupon ? "flex" : "none";
+      if (appliedCoupon) {
+        document.getElementById("coupon-label").textContent = `Coupon ${appliedCoupon.code} (-${appliedCoupon.discountPercent}%)`;
+        document.getElementById("coupon-discount").textContent = "-₹" + discountAmt;
+      }
+      document.getElementById("checkout-total").textContent = "₹" + finalTotal;
+    }
+
+    async function applyCoupon() {
+      const code = document.getElementById("coupon-input").value.trim().toUpperCase();
+      const msgEl = document.getElementById("coupon-msg");
+      if (!code) { msgEl.style.color = "var(--danger)"; msgEl.textContent = "Enter a coupon code."; return; }
+      if (!sb) { msgEl.style.color = "var(--danger)"; msgEl.textContent = "Database not configured."; return; }
+
+      const { data, error } = await sb.rpc("validate_coupon", { p_code: code });
+      if (error || !data || !data[0]) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = "Could not verify coupon.";
+        appliedCoupon = null;
+        renderCheckout();
+        return;
+      }
+
+      const res = data[0];
+      if (!res.valid) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = res.message;
+        appliedCoupon = null;
+      } else {
+        msgEl.style.color = "var(--primary)";
+        msgEl.textContent = `${code} applied (${res.discount_percent}% off)!`;
+        appliedCoupon = { code, discountPercent: res.discount_percent };
+      }
+      renderCheckout();
     }
 
     async function placeOrder() {
@@ -176,39 +230,39 @@
         errEl.textContent = "Please enter your name, phone number, and address.";
         return;
       }
-      if (!sb) {
-        errEl.textContent = "Database not configured.";
-        return;
+      if (!sb) { errEl.textContent = "Database not configured."; return; }
+
+      btn.disabled = true; btn.textContent = "Placing Order..."; errEl.textContent = "";
+
+      const customSpecs = getCustomSpecs();
+      let subtotal = 0;
+      const itemsSummary = [];
+      const customToInsert = [];
+
+      if (directBuyId) {
+        const p = window.folioCatalog.getById(directBuyId);
+        if (p) { subtotal += p.price * directQty; itemsSummary.push(`${directQty}x ${p.name} @ ₹${p.price}`); }
+      } else {
+        const cart = window.folioCart.getAll();
+        Object.keys(cart).forEach(id => {
+          const qty = cart[id];
+          if (String(id).startsWith("custom-")) {
+            const spec = customSpecs[id];
+            if (!spec) return;
+            subtotal += Number(spec.price) * qty;
+            itemsSummary.push(`${qty}x Custom Item (${spec.length}x${spec.width}cm, ${spec.thickness}mm) @ ₹${spec.price}`);
+            customToInsert.push({ ...spec, qty });
+            return;
+          }
+          const p = window.folioCatalog.getById(id);
+          if (p) { subtotal += p.price * qty; itemsSummary.push(`${qty}x ${p.name} @ ₹${p.price}`); }
+        });
       }
 
-      btn.disabled = true;
-      btn.textContent = "Placing Order...";
-      errEl.textContent = "";
-
-      const cart = window.folioCart.getAll();
-      const customSpecs = getCustomSpecs();
-      let total = 0;
-      const itemsSummary = [];
-
-      Object.keys(cart).forEach(id => {
-        const qty = cart[id];
-        if (String(id).startsWith("custom-")) {
-          const spec = customSpecs[id];
-          if (!spec) return;
-          const unit = Number(spec.price) || 0;
-          total += unit * qty;
-          itemsSummary.push(`${qty}x Custom Item (${spec.length}x${spec.width}cm, ${spec.thickness}mm, ref:${spec.refName || "none"}) @ ₹${unit}`);
-          return;
-        }
-        const p = window.folioCatalog.getById(id);
-        if (!p) return;
-        total += p.price * qty;
-        itemsSummary.push(`${qty}x ${p.name} @ ₹${p.price}`);
-      });
-
+      const discountAmt = appliedCoupon ? Math.round(subtotal * (appliedCoupon.discountPercent / 100)) : 0;
+      const total = Math.max(0, subtotal - discountAmt);
       const orderCode = "FC-" + Math.floor(100 + Math.random() * 900);
 
-      // IMPORTANT: No .select() here so anon only needs INSERT permission (fixes the RLS error)
       const { error } = await sb.from("orders").insert({
         order_code: orderCode,
         customer_name: name,
@@ -217,19 +271,44 @@
         contact: `${phone} | ${address}`,
         payment_mode: "TBD",
         status: "Pending",
-        use_voucher: false,
+        use_voucher: Boolean(appliedCoupon),
+        coupon_code: appliedCoupon ? appliedCoupon.code : null,
         total_amount: total
       });
 
       if (error) {
         errEl.textContent = "Could not place order: " + error.message;
-        btn.disabled = false;
-        btn.textContent = "Place Order";
+        btn.disabled = false; btn.textContent = "Place Order";
         return;
       }
 
-      window.folioCart.clear();
-      localStorage.removeItem(CUSTOM_SPECS_KEY);
+      // Save any custom orders with their reference image & specs for Admin
+      for (const c of customToInsert) {
+        await sb.from("custom_orders").insert({
+          order_code: orderCode,
+          customer_name: name,
+          phone: phone,
+          address: address,
+          length_cm: c.length,
+          width_cm: c.width,
+          thickness_mm: c.thickness,
+          notes: c.notes || "",
+          estimated_price: c.price,
+          ref_image_name: c.refName || "",
+          ref_image_data: c.refData || "",
+          status: "Pending"
+        });
+      }
+
+      // Burn the single-use coupon
+      if (appliedCoupon) {
+        await sb.rpc("redeem_coupon", { p_code: appliedCoupon.code, p_order_code: orderCode });
+      }
+
+      if (!directBuyId) {
+        window.folioCart.clear();
+        localStorage.removeItem(CUSTOM_SPECS_KEY);
+      }
       document.getElementById("checkout-view").style.display = "none";
       document.getElementById("receipt-code").textContent = orderCode;
       document.getElementById("receipt-summary").textContent = `Save this order code. Total: ₹${total}.`;

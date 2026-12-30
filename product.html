@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Product Pre-Order — Folio Craft</title>
+  <title>Product — Folio Craft</title>
   <link rel="icon" type="image/png" href="assets/web_logo.png" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=8"></script>
-  <script src="products.js?v=8"></script>
-  <script src="nav.js?v=8"></script>
+  <script src="config.js?v=10"></script>
+  <script src="products.js?v=10"></script>
+  <script src="nav.js?v=10"></script>
 </head>
 <body class="shop-body">
   <header class="top-nav">
@@ -31,12 +31,12 @@
     <div id="product-detail-root"><p style="color:var(--muted);">Loading product...</p></div>
   </main>
 
-  <div id="cart-bar" class="cart-bar" onclick="window.location.href='shop.html'">
+  <div id="cart-bar" class="cart-bar" onclick="window.location.href='checkout.html'">
     <div class="cart-bar-left">
       <span class="cart-count" id="bar-count">0</span>
       <span id="bar-total">₹0</span>
     </div>
-    <span style="font-size:0.88rem;font-weight:700;color:var(--accent-blue-soft);">Go to Pre-Order Cart &rarr;</span>
+    <span style="font-size:0.88rem;font-weight:700;color:var(--accent-blue-soft);">Checkout &rarr;</span>
   </div>
 
   <footer>
@@ -91,13 +91,11 @@
 
       root.innerHTML = `
         <div class="product-detail-layout">
-          <!-- Top Split: Image Left, Primary Info Right on Desktop Landscape -->
           <div class="product-top-grid">
             <div>
               <div class="detail-gallery-main">
                 <img id="main-product-img" src="${p.primaryImage}" alt="${p.name}" class="${isFallback ? 'is-fallback' : ''}" />
                 <span class="gallery-cat-badge">${p.category}</span>
-                <span class="stock-pill stock-in-stock">Pre-Order</span>
               </div>
               ${thumbsHtml}
             </div>
@@ -108,34 +106,28 @@
               <p style="font-size:0.95rem;color:var(--muted);">${p.description}</p>
 
               <div class="detail-price-box">
-                <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
-                  <span class="detail-price-main">₹${p.price}</span>
-                  <span class="gallery-voucher">₹${p.voucherPrice} with 1 kg notebook voucher</span>
-                </div>
-                <span style="font-size:0.78rem;color:var(--muted);">Crafted as a pre-order. Payment details confirmed on pickup/delivery.</span>
+                <span class="detail-price-main">₹${p.price}</span>
               </div>
 
-              <div style="margin-top:6px;">
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+                <a href="checkout.html?buy=${p.id}" class="btn btn-block">Buy Now</a>
                 ${qty === 0
-                  ? `<button class="btn btn-block" onclick="changeQty(1)">Add Pre-Order to Cart</button>`
-                  : `<div class="qty-stepper" style="margin-bottom:10px;">
+                  ? `<button class="btn btn-outline btn-block" onclick="changeQty(1)">Add to Cart</button>`
+                  : `<div class="qty-stepper">
                       <button onclick="changeQty(-1)">&minus;</button>
                       <span>${qty} in cart</span>
                       <button onclick="changeQty(1)">+</button>
-                     </div>
-                     <a href="shop.html" class="btn btn-outline btn-block">Go to Cart &amp; Checkout</a>`
+                     </div>`
                 }
               </div>
             </div>
           </div>
 
-          <!-- Remaining Details & Specs cleanly wrapped underneath -->
           <div class="product-bottom-section">
             <h3 style="color:var(--primary);margin-bottom:12px;">Product Specifications</h3>
             <div class="detail-meta-grid">
               <div class="detail-meta-item"><strong>Paper Recycled</strong><br />~${p.sheetsNeeded} waste sheets</div>
               <div class="detail-meta-item"><strong>Material</strong><br />Zero-chemical pulp &amp; cornstarch</div>
-              <div class="detail-meta-item"><strong>Availability</strong><br />Pre-Order (${p.stockLabel})</div>
               <div class="detail-meta-item"><strong>Category</strong><br />${p.category}</div>
             </div>
           </div>

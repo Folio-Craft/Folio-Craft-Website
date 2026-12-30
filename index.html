@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Folio Craft — Zero-Chemical Recycled Paper Utility</title>
   <link rel="icon" type="image/png" href="assets/web_logo.png" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=8"></script>
-  <script src="products.js?v=8"></script>
-  <script src="nav.js?v=8"></script>
+  <script src="config.js?v=10"></script>
+  <script src="products.js?v=10"></script>
+  <script src="nav.js?v=10"></script>
 </head>
 <body>
   <header class="top-nav">
@@ -35,7 +35,7 @@
     </div>
 
     <div class="hero-cta-row">
-      <a href="shop.html" class="btn btn-shop-hero">Shop Pre-Orders</a>
+      <a href="shop.html" class="btn btn-shop-hero">Shop</a>
       <a href="showcase.html" class="btn btn-secondary-hero">NEEEV Showcase</a>
     </div>
 
@@ -47,7 +47,7 @@
       <span class="band-eyebrow">What We Are</span>
       <h2 class="band-title">A circular paper studio turning ₹0 waste into everyday utility.</h2>
       <p class="band-lead">
-        Folio Craft collects used school notebooks through a community exchange loop, breaks the paper down with zero toxic bleaches or chemical resins, and cold-presses it into rigid, biodegradable products. Everything is crafted as a <strong>pre-order</strong> to eliminate overproduction.
+        Folio Craft collects used school notebooks through a community exchange loop, breaks the paper down with zero toxic bleaches or chemical resins, and cold-presses it into rigid, biodegradable products.
       </p>
       <div class="panel-grid-3">
         <div class="info-card">
@@ -56,10 +56,10 @@
         </div>
         <div class="info-card blue-tint">
           <h3>Closed-Loop Supply</h3>
-          <p>1 kg of collected student notebooks yields ~200 sheets of raw pulp in exchange for one 20% discount voucher.</p>
+          <p>1 kg of collected student notebooks yields ~200 sheets of raw pulp for our handcrafted desk and garden line.</p>
         </div>
         <div class="info-card">
-          <h3>Pre-Order &amp; Custom</h3>
+          <h3>Standard &amp; Custom</h3>
           <p>From bookmarks to custom molded trays, our handcrafted line stays affordable while eliminating plastic waste.</p>
         </div>
       </div>
@@ -69,7 +69,7 @@
       <span class="band-eyebrow">Our Catalog</span>
       <h2 class="band-title">Handcrafted products built for desks, plants, and daily carry.</h2>
       <p class="band-lead">
-        Every piece is pressed 3–5 mm thick and dried flat under weight. Here are 4 random picks from our pre-order lineup.
+        Every piece is pressed 3–5 mm thick and dried flat under weight. Here are 4 random picks from our lineup.
       </p>
       <div class="shop-grid" id="overview-grid" style="margin-bottom:22px;"></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;">
@@ -82,7 +82,7 @@
       <span class="band-eyebrow">Our Vision</span>
       <h2 class="band-title">Scaling from a single desk to neighborhood nurseries and cafes.</h2>
       <p class="band-lead">
-        We run direct-to-buyer pre-orders alongside a growing B2B track supplying biodegradable sapling pots, custom trays, and desk utility to local nurseries and shops.
+        We run direct-to-buyer sales alongside a growing B2B track supplying biodegradable sapling pots, custom trays, and desk utility to local nurseries and shops.
       </p>
       <div class="panel-grid-3">
         <div class="info-card">
@@ -128,7 +128,7 @@
         <div class="member-col">
           <div class="member-role">HR</div>
           <div class="member-name">Raj Kumar</div>
-          <p class="member-bio">Coordinates team workflows, notebook collection drives, and 20% voucher tracking.</p>
+          <p class="member-bio">Coordinates team workflows, notebook collection drives, and coupon tracking.</p>
         </div>
       </div>
     </section>
@@ -170,7 +170,7 @@
               <span class="collage-price">₹${p.price}</span>
             </div>
             <div class="collage-title">${p.name}</div>
-            <div class="collage-sub">Pre-Order</div>
+            <div class="collage-sub">${p.category}</div>
           </a>
         `;
       }).join("");
@@ -184,7 +184,6 @@
               <div class="gallery-img-wrap">
                 <img src="${p.primaryImage}" alt="${p.name}" class="${isFallback ? 'is-fallback' : ''}" />
                 <span class="gallery-cat-badge">${p.category}</span>
-                <span class="stock-pill stock-in-stock">Pre-Order</span>
                 <span class="gallery-sheets-tag">~${p.sheetsNeeded} sheets</span>
               </div>
               <div class="gallery-body">

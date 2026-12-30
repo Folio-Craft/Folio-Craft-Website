@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Folio Craft — Zero-Chemical Recycled Paper Utility</title>
   <link rel="icon" type="image/png" href="assets/web_logo.png" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=15" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=10"></script>
-  <script src="products.js?v=10"></script>
-  <script src="nav.js?v=10"></script>
+  <script src="config.js?v=15"></script>
+  <script src="products.js?v=15"></script>
+  <script src="nav.js?v=15"></script>
 </head>
 <body>
   <header class="top-nav">
@@ -141,8 +141,9 @@
 
   <script>
     const slots = [
-      { left: 4, top: 8 }, { left: 36, top: 2 }, { left: 18, top: 38 },
-      { left: 52, top: 34 }, { left: 30, top: 58 }
+      { left: 6, top: 10 },
+      { left: 38, top: 6 },
+      { left: 22, top: 44 }
     ];
     function shuffle(arr) {
       const a = [...arr];
@@ -154,13 +155,13 @@
     }
     function renderHome(products) {
       const stage = document.getElementById("collage-stage");
-      const shuffledItems = shuffle(products);
+      const shuffledItems = shuffle(products).slice(0, 3);
       const chosenSlots = shuffle(slots);
       stage.innerHTML = shuffledItems.map((p, idx) => {
         const slot = chosenSlots[idx % chosenSlots.length];
-        const jitterX = (Math.random() * 6 - 3).toFixed(1);
-        const jitterY = (Math.random() * 6 - 3).toFixed(1);
-        const rot = (Math.random() * 20 - 10).toFixed(1);
+        const jitterX = (Math.random() * 4 - 2).toFixed(1);
+        const jitterY = (Math.random() * 4 - 2).toFixed(1);
+        const rot = (Math.random() * 16 - 8).toFixed(1);
         const isFallback = p.imagePaths.length === 0;
         return `
           <a href="${p.url}" class="collage-card"

@@ -478,3 +478,66 @@ footer a.subtle-portal:hover { color: var(--surface-warm); text-decoration: unde
   .gallery-action { padding: 0 10px 10px; }
   .gallery-sheets-tag { display: none; }
 }
+
+
+/* =========================================================
+   FOLIO CRAFT — SUBTLE MICRO-INTERACTIONS
+   ========================================================= */
+
+/* Smooth color & border transitions on links and controls */
+a,
+.btn,
+.pill-btn,
+.qty-stepper button,
+.detail-thumb-btn {
+  transition: background-color 0.16s ease,
+              color 0.16s ease,
+              border-color 0.16s ease,
+              opacity 0.16s ease,
+              transform 0.12s ease;
+}
+
+/* Barely-there press feedback */
+.btn:active,
+.pill-btn:active,
+.qty-stepper button:active {
+  transform: scale(0.98);
+}
+
+/* Soft shadow transition on cards */
+.gallery-card,
+.info-card,
+.kpi-card,
+.member-col,
+.admin-order-card {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Gentle image settle on hover */
+.gallery-img-wrap img {
+  transition: transform 0.25s ease;
+}
+
+.gallery-card:hover .gallery-img-wrap img {
+  transform: scale(1.02);
+}
+
+/* Clean focus rings for inputs */
+input,
+select,
+textarea {
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+.btn-shop-hero:hover,
+.btn-shop-hero:focus-visible {
+  color: #ffffff !important;
+  background-color: #145a3d;
+  border: 1.5px solid #ffffff !important;
+}

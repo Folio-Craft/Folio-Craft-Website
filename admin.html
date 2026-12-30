@@ -6,11 +6,11 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Team Portal — Folio Craft</title>
   <link rel="icon" type="image/png" href="assets/web_logo.png" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=10"></script>
-  <script src="products.js?v=10"></script>
-  <script src="nav.js?v=10"></script>
+  <script src="config.js?v=11"></script>
+  <script src="products.js?v=11"></script>
+  <script src="nav.js?v=11"></script>
 </head>
 <body class="shop-body">
   <header class="top-nav">
@@ -52,7 +52,7 @@
         </div>
       </div>
 
-      <p id="admin-msg" style="font-size:0.84rem;font-weight:700;margin-bottom:10px;color:var(--primary);"></p>
+      <p id="admin-msg" style="font-size:0.88rem;font-weight:700;margin-bottom:10px;min-height:1.2em;color:var(--primary);"></p>
 
       <div class="kpi-grid">
         <div class="kpi-card"><div class="kpi-value" id="kpi-pending">0</div><div class="kpi-label">Pending Orders</div></div>
@@ -130,11 +130,11 @@
       const el = document.getElementById("admin-msg");
       el.style.color = isErr ? "var(--danger)" : "var(--primary)";
       el.textContent = text;
-      setTimeout(() => { el.textContent = ""; }, 4000);
+      if (!isErr) setTimeout(() => { if (el.textContent === text) el.textContent = ""; }, 4000);
     }
 
     async function checkSession() {
-      if (!sb) return;
+      if (!sb) { notify("Supabase not configured.", true); return; }
       const { data: { session } } = await sb.auth.getSession();
       if (session) showDashboard(session.user);
     }
@@ -184,6 +184,10 @@
         sb.from("coupons").select("*").order("id", { ascending: false })
       ]);
 
+      if (ordersRes.error) notify("Orders load error: " + ordersRes.error.message, true);
+      if (customRes.error) notify("Custom orders load error: " + customRes.error.message, true);
+      if (couponsRes.error) notify("Coupons load error: " + couponsRes.error.message, true);
+
       allOrders = ordersRes.data || [];
       allCustomOrders = customRes.data || [];
       allCoupons = couponsRes.data || [];
@@ -214,6 +218,7 @@
         const status = o.status || "Pending";
         const badgeCls = status === "Completed" ? "status-done" : status === "Cancelled" ? "status-cancelled" : "status-pending";
         const phone = o.phone || (o.contact ? o.contact.split("|")[0].trim() : "");
+        const safeId = String(o.id);
         return `
           <div class="admin-order-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -229,9 +234,9 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
               <strong style="font-size:1.05rem;color:var(--primary);">Total: ₹${o.total_amount} ${o.coupon_code ? `(${o.coupon_code})` : ""}</strong>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="btn btn-sm" onclick="updateStatus(${o.id}, 'Completed')">Mark Done</button>
-                <button class="btn btn-sm btn-outline" onclick="updateStatus(${o.id}, 'Pending')">Pending</button>
-                <button class="btn btn-sm btn-danger" onclick="updateStatus(${o.id}, 'Cancelled')">Cancel</button>
+                <button class="btn btn-sm" onclick="updateStatus('${safeId}', 'Completed')">Mark Done</button>
+                <button class="btn btn-sm btn-outline" onclick="updateStatus('${safeId}', 'Pending')">Pending</button>
+                <button class="btn btn-sm btn-danger" onclick="updateStatus('${safeId}', 'Cancelled')">Cancel</button>
               </div>
             </div>
           </div>
@@ -240,9 +245,10 @@
     }
 
     async function updateStatus(orderId, newStatus) {
+      notify("Saving...");
       const { error } = await sb.from("orders").update({ status: newStatus }).eq("id", orderId);
-      if (error) { notify("Error updating order: " + error.message, true); return; }
-      const target = allOrders.find(o => o.id === orderId);
+      if (error) { notify("Update failed: " + error.message, true); return; }
+      const target = allOrders.find(o => String(o.id) === String(orderId));
       if (target) target.status = newStatus;
       renderOrders();
       renderKPIs();
@@ -258,6 +264,7 @@
       container.innerHTML = allCustomOrders.map(c => {
         const status = c.status || "Pending";
         const badgeCls = status === "Completed" ? "status-done" : status === "Cancelled" ? "status-cancelled" : "status-pending";
+        const safeId = String(c.id);
         return `
           <div class="admin-order-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -269,8 +276,8 @@
             <p style="font-size:0.86rem;color:var(--muted);margin-bottom:4px;"><strong>Notes:</strong> ${c.notes || "None"}</p>
             <p style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;"><strong>Phone:</strong> ${c.phone || "N/A"} • <strong>Est. Price:</strong> ₹${c.estimated_price || 0}</p>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn btn-sm" onclick="updateCustomStatus(${c.id}, 'Completed')">Mark Done</button>
-              <button class="btn btn-sm btn-outline" onclick="updateCustomStatus(${c.id}, 'Pending')">Pending</button>
+              <button class="btn btn-sm" onclick="updateCustomStatus('${safeId}', 'Completed')">Mark Done</button>
+              <button class="btn btn-sm btn-outline" onclick="updateCustomStatus('${safeId}', 'Pending')">Pending</button>
             </div>
           </div>
         `;
@@ -278,9 +285,10 @@
     }
 
     async function updateCustomStatus(id, newStatus) {
+      notify("Saving...");
       const { error } = await sb.from("custom_orders").update({ status: newStatus }).eq("id", id);
-      if (error) { notify("Error: " + error.message, true); return; }
-      const target = allCustomOrders.find(c => c.id === id);
+      if (error) { notify("Update failed: " + error.message, true); return; }
+      const target = allCustomOrders.find(c => String(c.id) === String(id));
       if (target) target.status = newStatus;
       renderCustomOrders();
       renderKPIs();
@@ -292,8 +300,9 @@
       const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
       const code = `FC-${rand}`;
       const { error } = await sb.from("coupons").insert({ code, discount_percent: pct, is_used: false });
-      if (error) { notify("Error creating coupon: " + error.message, true); return; }
+      if (error) { notify("Coupon error: " + error.message, true); return; }
       document.getElementById("coupon-gen-out").textContent = `Created: ${code} (${pct}% off)`;
+      notify(`Coupon ${code} created.`);
       loadDashboardData();
     }
 
@@ -324,9 +333,9 @@
             <small style="color:var(--muted);">${p.sku} • ₹${p.price}</small>
           </div>
           <div class="qty-stepper" style="width:120px;">
-            <button onclick="adjustStock(${p.id}, -1)">&minus;</button>
+            <button onclick="adjustStock('${p.id}', -1)">&minus;</button>
             <span id="stk-${p.id}">${p.stockQty}</span>
-            <button onclick="adjustStock(${p.id}, 1)">+</button>
+            <button onclick="adjustStock('${p.id}', 1)">+</button>
           </div>
         </div>
       `).join("");

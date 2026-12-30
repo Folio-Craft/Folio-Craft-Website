@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEEEV Showcase — Folio Craft</title>
+  <link rel="icon" type="image/png" href="assets/web_logo.png" />
+  <link rel="stylesheet" href="style.css?v=14" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js?v=14"></script>
+  <script src="products.js?v=14"></script>
+  <script src="nav.js?v=14"></script>
+</head>
+<body class="shop-body">
+  <header class="top-nav">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/web_logo.png" alt="Folio Craft Logo" />
+      <span>Folio Craft</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="showcase.html" class="active">Showcase</a>
+    </nav>
+  </header>
+
+  <main class="product-page-wrap" style="max-width:920px;">
+    <!-- Judge Hero Card -->
+    <section class="info-card" style="padding:28px 24px;margin-bottom:20px;border-left:5px solid var(--primary);">
+      <span class="band-eyebrow" style="margin-bottom:6px;display:inline-block;">NEEEV Startup Stormers • Zonal Showcase</span>
+      <h1 style="color:var(--primary);font-size:1.85rem;line-height:1.2;margin-bottom:10px;">
+        Folio Craft: Turning ₹0 Waste Notebooks into Zero-Chemical Utility
+      </h1>
+      <p style="font-size:0.96rem;color:var(--muted);margin-bottom:18px;max-width:680px;">
+        We collect used school notebooks through a community exchange loop, break them down without toxic bleaches or chemical resins, and cold-press them with cornstarch into rigid, biodegradable desk and garden products.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="shop.html" class="btn btn-sm">Open Live Storefront &rarr;</a>
+        <a href="custom-item.html" class="btn btn-sm btn-outline">Test Custom Order Tool</a>
+      </div>
+    </section>
+
+    <!-- Key Metrics Strip -->
+    <section class="kpi-grid" style="margin-bottom:20px;">
+      <div class="kpi-card">
+        <div class="kpi-value">₹0</div>
+        <div class="kpi-label">Raw Paper Cost</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">~200</div>
+        <div class="kpi-label">Sheets per 1 kg Pulp</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">3–5 mm</div>
+        <div class="kpi-label">Cold-Pressed Thickness</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="live-sku-count">—</div>
+        <div class="kpi-label">Live Catalog SKUs</div>
+      </div>
+    </section>
+
+    <!-- Problem vs Solution -->
+    <section class="panel-grid-3" style="margin-bottom:20px;">
+      <div class="info-card">
+        <span class="band-eyebrow">The Problem</span>
+        <h3 style="margin:6px 0 8px;">Paper Waste &amp; Single-Use Plastic</h3>
+        <p style="font-size:0.88rem;">Every academic year, thousands of student notebooks are discarded while desks and nurseries rely on cheap, non-biodegradable plastic trays, pots, and organizers.</p>
+      </div>
+      <div class="info-card blue-tint">
+        <span class="band-eyebrow">Our Solution</span>
+        <h3 style="margin:6px 0 8px;">Zero-Chemical Cold-Pressed Pulp</h3>
+        <p style="font-size:0.88rem;">Using only collected paper, water, and natural cornstarch glue, we mold rigid, soil-safe utility items free from industrial dyes, bleaches, or synthetic binders.</p>
+      </div>
+      <div class="info-card">
+        <span class="band-eyebrow">The Moat</span>
+        <h3 style="margin:6px 0 8px;">Closed-Loop Local Supply</h3>
+        <p style="font-size:0.88rem;">Community notebook drives keep our primary raw material cost at ₹0 while rewarding contributors with single-use discount coupons on finished goods.</p>
+      </div>
+    </section>
+
+    <!-- How It Works (4-Step Process) -->
+    <section class="info-card" style="padding:22px;margin-bottom:20px;">
+      <span class="band-eyebrow">Process</span>
+      <h2 style="color:var(--primary);font-size:1.3rem;margin:4px 0 14px;">From Used Notebook to Finished Product</h2>
+      <div class="detail-meta-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+        <div class="detail-meta-item">
+          <strong style="color:var(--primary);">1. Collect</strong><br />
+          <span style="font-size:0.84rem;color:var(--muted);">Gather used student notebooks through school &amp; neighborhood drives.</span>
+        </div>
+        <div class="detail-meta-item">
+          <strong style="color:var(--primary);">2. Pulp</strong><br />
+          <span style="font-size:0.84rem;color:var(--muted);">Shred, soak, and blend paper with natural cornstarch binder—no bleach.</span>
+        </div>
+        <div class="detail-meta-item">
+          <strong style="color:var(--primary);">3. Press</strong><br />
+          <span style="font-size:0.84rem;color:var(--muted);">Mold and cold-press flat under weight to 3–5 mm rigid thickness.</span>
+        </div>
+        <div class="detail-meta-item">
+          <strong style="color:var(--primary);">4. Fulfill</strong><br />
+          <span style="font-size:0.84rem;color:var(--muted);">Sell direct via our live storefront, custom order tool, and B2B batches.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scaling Roadmap -->
+    <section class="info-card" style="padding:22px;margin-bottom:20px;">
+      <span class="band-eyebrow">Growth Plan</span>
+      <h2 style="color:var(--primary);font-size:1.3rem;margin:4px 0 14px;">Scaling Roadmap</h2>
+      <div class="panel-grid-3">
+        <div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-warm);">
+          <strong style="color:var(--primary);font-size:0.95rem;">Phase 1: Campus &amp; Direct</strong>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:4px;">Current stage. Validating product-market fit with handcrafted weekly batches (~50 units/week), live web ordering, and custom requests.</p>
+        </div>
+        <div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-warm);">
+          <strong style="color:var(--primary);font-size:0.95rem;">Phase 2: Precision Tooling</strong>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:4px;">Deploy grant and sales revenue into aluminum molds and a heavy-duty pulper to scale output to ~250 units/week with repeatable finish quality.</p>
+        </div>
+        <div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-warm);">
+          <strong style="color:var(--primary);font-size:0.95rem;">Phase 3: Local B2B Loop</strong>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:4px;">Supply biodegradable sapling pots, custom trays, and desk utility to Delhi nurseries and independent cafes seeking zero-plastic packaging.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Digital Platform Highlight -->
+    <section class="info-card" style="padding:22px;margin-bottom:20px;">
+      <span class="band-eyebrow">Live Tech Stack</span>
+      <h2 style="color:var(--primary);font-size:1.3rem;margin:4px 0 8px;">Built for Real Operations, Not Just a Pitch</h2>
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">
+        Everything at this stall runs on our custom web platform powered by Supabase:
+      </p>
+      <ul style="font-size:0.88rem;color:var(--muted);padding-left:18px;line-height:1.7;">
+        <li><strong>Direct Storefront &amp; Selective Cart:</strong> Buyers can buy a single item instantly or check/uncheck items inside their cart before checkout.</li>
+        <li><strong>Custom Order Estimator:</strong> Customers upload a reference photo, enter dimensions &amp; thickness, get an instant price estimate, and send compressed images straight to our production queue.</li>
+        <li><strong>Single-Use Coupon Engine:</strong> Atomic server-side validation ensures every issued coupon works once and immediately expires after redemption.</li>
+        <li><strong>Team Operations Portal:</strong> Authenticated dashboard for order fulfillment, custom order images, stock tracking, and CSV backups.</li>
+      </ul>
+    </section>
+
+    <!-- Founding Team -->
+    <section class="info-card" style="padding:22px;margin-bottom:24px;">
+      <span class="band-eyebrow">The Team</span>
+      <h2 style="color:var(--primary);font-size:1.3rem;margin:4px 0 14px;">GBSS Shalamar Village • Delhi</h2>
+      <div class="team-5-cols">
+        <div class="member-col">
+          <div class="member-role">CEO</div>
+          <div class="member-name">Nikhil Sharma</div>
+          <p class="member-bio">Business strategy, nursery &amp; B2B partnerships, and final pitch delivery.</p>
+        </div>
+        <div class="member-col">
+          <div class="member-role">CFO</div>
+          <div class="member-name">Vaibhav Kumar</div>
+          <p class="member-bio">Unit economics, grant allocation, profit splits, and this live ordering platform.</p>
+        </div>
+        <div class="member-col">
+          <div class="member-role">COO</div>
+          <div class="member-name">John Ibrahim</div>
+          <p class="member-bio">Pulp R&amp;D, starch binding ratios, flat weighted drying, and batch quality control.</p>
+        </div>
+        <div class="member-col">
+          <div class="member-role">CMO</div>
+          <div class="member-name">Vishnu Kumar Jha</div>
+          <p class="member-bio">Branding, market validation surveys, stall outreach, and buyer feedback.</p>
+        </div>
+        <div class="member-col">
+          <div class="member-role">HR</div>
+          <div class="member-name">Raj Kumar</div>
+          <p class="member-bio">Team workflows, notebook collection drives, and coupon tracking.</p>
+        </div>
+      </div>
+    </section>
+
+    <div style="text-align:center;margin-bottom:10px;">
+      <a href="shop.html" class="btn">Explore the Shop &rarr;</a>
+    </div>
+  </main>
+
+  <footer>
+    Folio Craft • Zero-Chemical Recycled Paper Utility • Delhi, India
+    <a href="admin.html" class="subtle-portal">Team Portal</a>
+  </footer>
+
+  <script>
+    function updateLiveCount() {
+      const count = window.folioCatalog.getActive().length;
+      document.getElementById("live-sku-count").textContent = count > 0 ? count : "—";
+    }
+    updateLiveCount();
+    window.folioCatalog.onChange(updateLiveCount);
+    if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+      const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      window.folioCatalog.loadFromSupabase(sb);
+    }
+  </script>
+</body>
+</html>
